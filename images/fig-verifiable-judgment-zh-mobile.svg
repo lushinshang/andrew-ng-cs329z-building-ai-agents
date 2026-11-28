@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 880" width="540" height="880" role="img" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>可驗證的任務對判斷型任務（示意）</title>
+<desc>依 Ng 舉的例子整理的兩欄對照，欄位排法是本文的。左欄可驗證的任務：寫程式、證明數學定理、有正確事實答案的問題；進步快的原因是可以自動評分、可以在模擬環境反覆練習。右欄判斷型任務：系統架構、功能先做哪個、行銷口號、先賣哪個國家、何時聘業務副總；進步慢的原因是要專家標資料、評分規則容易被鑽空子。底部：Ng 說判斷型任務可以進步，只是慢而辛苦。</desc>
+<rect width="540" height="880" fill="#f9f7f4" data-ignore="1"/>
+<rect x="24" y="20" width="330" height="38" rx="19.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="189.0" y="46.0" font-size="20" fill="#1f2430" text-anchor="middle">Ng 的例子，欄位排法是本文的</text>
+<rect x="24" y="76" width="492" height="306" rx="16" fill="#fffdfa" stroke="#2f5d8a" stroke-width="2.5"/>
+<text x="48" y="118" font-size="28" fill="#1f2430" font-weight="700">可驗證的任務</text>
+<rect x="48" y="138" width="99" height="42" rx="21.0" fill="#e1eaf3" stroke="#2f5d8a" stroke-width="2"/>
+<text x="97.5" y="166.3" font-size="21" fill="#1f2430" text-anchor="middle">寫程式</text>
+<rect x="159" y="138" width="162" height="42" rx="21.0" fill="#e1eaf3" stroke="#2f5d8a" stroke-width="2"/>
+<text x="240.0" y="166.3" font-size="21" fill="#1f2430" text-anchor="middle">證明數學定理</text>
+<rect x="48" y="190" width="246" height="42" rx="21.0" fill="#e1eaf3" stroke="#2f5d8a" stroke-width="2"/>
+<text x="171.0" y="218.3" font-size="21" fill="#1f2430" text-anchor="middle">有正確事實答案的問題</text>
+<line x1="48" y1="252" x2="492" y2="252" stroke="#ddd4c6" stroke-width="2.5"/>
+<circle cx="56" cy="285.0" r="6" fill="#2f5d8a"/>
+<text x="76" y="292" font-size="22" fill="#1f2430">可以自動評分</text>
+<circle cx="56" cy="329.0" r="6" fill="#2f5d8a"/>
+<text x="76" y="336" font-size="22" fill="#1f2430">可以在模擬環境反覆練習</text>
+<rect x="24" y="406" width="492" height="306" rx="16" fill="#fffdfa" stroke="#b07a1e" stroke-width="2.5"/>
+<text x="48" y="448" font-size="28" fill="#1f2430" font-weight="700">判斷型任務</text>
+<rect x="48" y="468" width="120" height="42" rx="21.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="108.0" y="496.4" font-size="21" fill="#1f2430" text-anchor="middle">系統架構</text>
+<rect x="180" y="468" width="162" height="42" rx="21.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="261.0" y="496.4" font-size="21" fill="#1f2430" text-anchor="middle">功能先做哪個</text>
+<rect x="354" y="468" width="120" height="42" rx="21.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="414.0" y="496.4" font-size="21" fill="#1f2430" text-anchor="middle">行銷口號</text>
+<rect x="48" y="520" width="162" height="42" rx="21.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="129.0" y="548.4" font-size="21" fill="#1f2430" text-anchor="middle">先賣哪個國家</text>
+<rect x="222" y="520" width="183" height="42" rx="21.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="313.5" y="548.4" font-size="21" fill="#1f2430" text-anchor="middle">何時聘業務副總</text>
+<line x1="48" y1="582" x2="492" y2="582" stroke="#ddd4c6" stroke-width="2.5"/>
+<circle cx="56" cy="615.0" r="6" fill="#b07a1e"/>
+<text x="76" y="622" font-size="22" fill="#1f2430">要專家標資料</text>
+<circle cx="56" cy="659.0" r="6" fill="#b07a1e"/>
+<text x="76" y="666" font-size="22" fill="#1f2430">評分規則容易被鑽空子</text>
+<rect x="24" y="736" width="492" height="70" rx="12" fill="#1d3b5c" stroke="none" stroke-width="0"/>
+<text x="270" y="780" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">Ng：判斷型任務可以進步，只是慢而辛苦</text>
+</svg>

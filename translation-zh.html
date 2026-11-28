@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Andrew Ng 談怎麼做 AI agent：Stanford CS329Z 爐邊談話（非官方繁中譯文）</title>
+<meta name="description" content="Stanford CS329Z 爐邊談話（Andrew Ng 與 Diyi Yang）的全文繁體中文譯文，採臺灣用語；非官方翻譯（AI 模型翻譯與審查），依 YouTube 機器字幕並經 AI 聽音校對。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="Andrew Ng 談怎麼做 AI agent：Stanford CS329Z 爐邊談話（非官方繁中譯文）">
+<meta property="og:description" content="Stanford CS329Z 爐邊談話（Andrew Ng 與 Diyi Yang）的全文繁體中文譯文，採臺灣用語；非官方翻譯（AI 模型翻譯與審查），依 YouTube 機器字幕並經 AI 聽音校對。">
+<meta property="og:image" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/images/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="抽象封面示意圖：散亂的淡色方塊逐漸排整齊，最後被大框圈起，框外一個小人形站著看。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Andrew Ng 談怎麼做 AI agent：Stanford CS329Z 爐邊談話（非官方繁中譯文）">
+<meta name="twitter:description" content="Stanford CS329Z 爐邊談話（Andrew Ng 與 Diyi Yang）的全文繁體中文譯文，採臺灣用語；非官方翻譯（AI 模型翻譯與審查），依 YouTube 機器字幕並經 AI 聽音校對。">
+<meta name="twitter:image" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/images/og-hero.jpg">
+<meta property="og:url" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/translation-zh.html">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="章節 1：開場（00:00）">1·00:00</a></li><li><a href="#sec-2" title="章節 2：錯誤分析、eval 與快速原型（00:24）">2·00:24</a></li><li><a href="#sec-3" title="章節 3：agent 壞在哪：harness 與沙箱（04:52）">3·04:52</a></li><li><a href="#sec-4" title="章節 4：打造 agent 算得上優雅嗎？（08:56）">4·08:56</a></li><li><a href="#sec-5" title="章節 5：人的優勢：可驗證與判斷型任務（14:21）">5·14:21</a></li><li><a href="#sec-6" title="章節 6：聊天機器人、學習與判斷力（20:28）">6·20:28</a></li><li><a href="#sec-7" title="章節 7：還要寫程式、審查程式碼嗎？（28:34）">7·28:34</a></li><li><a href="#sec-8" title="章節 8：精簡的程式碼與 token 誘因（41:29）">8·41:29</a></li><li><a href="#sec-9" title="章節 9：學術研究與前沿實驗室的資源（43:36）">9·43:36</a></li><li><a href="#sec-10" title="章節 10：問答：開放權重與監管（47:29）">10·47:29</a></li><li><a href="#sec-11" title="章節 11：問答：職場的 AI 知識落差（49:40）">11·49:40</a></li><li><a href="#sec-12" title="章節 12：問答：AI 焦慮與給科學家建議（57:43）">12·57:43</a></li><li><a href="#sec-13" title="章節 13：問答：人類會不再寫程式嗎？（61:16）">13·61:16</a></li><li><a href="#sec-14" title="章節 14：問答：教育裡的 AI（67:47）">14·67:47</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">全文譯本（非官方）</p>
+<h1>Andrew Ng 談怎麼做 AI agent：Stanford CS329Z 爐邊談話（非官方繁中譯文）</h1>
+<p class="lede">Stanford Online，Andrew Ng 與 Diyi Yang，2026-11-27 上傳，依 YouTube 機器字幕翻譯</p>
+<p class="byline">原影片：Stanford Online，2026-11-27 上傳　譯本整理：2026-11-28</p>
+</header>
+<main id="main"><article>
+<aside class="note"><p>本頁為非官方繁體中文翻譯，由 AI 模型翻譯（agy Gemini 3.8 Flash）、Claude Sonnet 5.5 逐章修詞、Claude Opus 5.5 統一審查，未經人工逐句校對。底稿是 YouTube 機器字幕，英文已由 AI 依音訊校對（agy Gemini 4 Hydrogen 聽完全片，主控模型逐筆裁決，只有一路 AI 聽音、沒有第二個模型複核），但 AI 聽音不等於人工對照原音，可能有誤；少數聽不清的句子依語境意譯。這是課堂爐邊談話（主持人 Diyi Yang、來賓 Andrew Ng，後段有觀眾提問），字幕沒有標示說話者。影片由 Stanford Online 上傳，版權屬原權利人，僅供閱讀與研究；若有出入，以<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA" target="_blank" rel="noopener noreferrer">原影片</a>為準。</p></aside>
+<hr>
+<h2 id="sec-1">章節 1：開場（00:00）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=5s" target="_blank" rel="noopener noreferrer">00:05</a> 歡迎大家。這是 CS329Z。今天我們非常榮幸能邀請到 Andrew 來到這裡，和大家分享他在 AI agent 方面的諸多想法。我們接下來的進行方式是我會先向他請教幾個問題，大家如果有任何問題，隨時都可以舉手。</p>
+<h2 id="sec-2">章節 2：錯誤分析、eval 與快速原型（00:24）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=24s" target="_blank" rel="noopener noreferrer">00:24</a> 現場備有麥克風，大家也可以在 Ed 討論區上提問。好，第一個問題。我認為 AI 領域的變化真的非常非常快。也許就看過去這幾個月，有什麼改變了你對 agent 的看法？要是完全沒有改變也完全沒關係，但我們很想聽聽在過去幾個月裡，是否有什麼改變了你對 agent 的觀點。噢，我不知道耶。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=56s" target="_blank" rel="noopener noreferrer">00:56</a> 這是個很糟的答案。我不知道過去幾個月我對 agent 的看法有沒有大幅改變。我覺得我的許多團隊都忙著打造 agentic workflow，而當我觀察哪些行得通、哪些行不通時，對我來說，能把 agentic workflow 做得很好的團隊，和做得比較沒成效的團隊，兩者之間最大的差別 似乎仍然是能不能回到一套有紀律的錯誤分析與 eval 流程。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=91s" target="_blank" rel="noopener noreferrer">01:31</a> 我覺得這其實是我職涯中不只一次有過的有趣經驗：有幾位資深的 AI 人員會去看某個專案，結果常常發現，資深 AI 人員對團隊下一步該試什麼所給的建議，相關性高得驚人，對吧？有時候做 AI 專案會覺得能做的事情太多了，是不是就是隨機的？但很多時候其實滿讓人安心的，我和朋友們聚在一起，大家會說「對對，你該試這個，別試那個，試試這一塊」。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=124s" target="_blank" rel="noopener noreferrer">02:04</a> 相關性並不是完美的。但其實相當高，這讓我很有信心，我們打造、我們工程化 AI 系統的方式不是隨機的。這背後是有流程可循的。而我看到最大的一個差別，是在表現好的團隊 和表現沒那麼好的團隊之間，在於超過某個階段之後，團隊能不能推動非常有紀律的錯誤分析，以及以 eval 驅動的開發流程。對，這其實很吻合，我們有好幾堂課就是在講這類 eval，以及對 agentic 系統做非常嚴格的測試。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=158s" target="_blank" rel="noopener noreferrer">02:38</a> 事實上，我想我們的作業二就是要學生設計某些資料點來測試 agent。你知道嗎？如果你們已經熟悉那部分，那我就加碼，告訴你們接下來最難學的東西，那就是我發現，如果你在打造 agentic workflow，做法會依專案所處的階段而非常不同。這也是掌握如何打造 agent 這麼困難的原因之一。在專案早期，你應該做快速粗糙的原型。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=189s" target="_blank" rel="noopener noreferrer">03:09</a> 而到了專案後期，你應該建立黃金測試集、非常嚴謹的 eval，還有 CI 迴歸測試之類的。事實證明，最佳做法是持續演進，從快速粗糙的做法——也就是試一下、看看結果、修點東西、改一下提示詞——演進到採用這些老實說比較慢、但更嚴謹的流程。所以我看到很多團隊的情況是，有些團隊只懂快速粗糙的流程。如果這樣做，基本上就像是打開 Codex、Claude Code 或 OpenCode，然後一直下提示詞，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=220s" target="_blank" rel="noopener noreferrer">03:40</a> 你常常可以很快就從 0% 做到 80% 的準確率，這真的很鼓舞人。但如果你只是一直調提示詞、加個工具、拿掉個工具，那常常就會在進步、退步、進步、退步之間來回，然後撞到天花板，沒辦法上線到正式環境。最後，是這種更嚴謹的流程，讓你老實說能一次擠出 1%、1% 的進步，直到達到 90、95、98，或部署所需的任何程度。然後我看到的另一個錯誤是，我認識一些人，通常是只在大公司工作過的人，也許只懂過度嚴謹的流程，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=260s" target="_blank" rel="noopener noreferrer">04:20</a> 卻沒辦法執行快速粗糙的流程。你做出東西、看一看、決定修改，或者，我不知道，像上個週末我有個團隊在做設計探索，於是我做了 5 個東西，噢，其實是 4 個，看過之後把這 4 個都分享給團隊，然後討論、決定選哪一個，所以那種快速粗糙的流程非常快，而要把這件事做好，最難的事情之一，就是兩端都能掌握，並且知道怎麼逐步從一種流程演進到另一種。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=291s" target="_blank" rel="noopener noreferrer">04:51</a> 這個你也已經教過了嗎？</p>
+<h2 id="sec-3">章節 3：agent 壞在哪：harness 與沙箱（04:52）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=292s" target="_blank" rel="noopener noreferrer">04:52</a> ［笑聲］ 還沒。我只是覺得有一點是，agent 確實變得非常非常強，而你在打造產品、也在思考這整個過程上，有很多豐富的經驗。它們在哪些地方會吃力？我們該涵蓋什麼樣的教材，才能幫學生找出 agent 哪裡做不好、我們該把工程能力投入在哪裡？好，大概從年初開始流行起來的這種新設計模式，也就是今年開始用的 agent harness，我認為非常令人興奮，而且事實上</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=329s" target="_blank" rel="noopener noreferrer">05:29</a> 其實我該告訴你們，連我的一些團隊現在也這樣做，我發現傳統軟體工程 和工程化 AI 系統（包括 agent）之間的一大差別，是傳統軟體的行為相對可預測。你寫一堆程式碼，程式碼就會做它該做的事，而且大致上就是你預期的那樣，對吧？傳統軟體也不是確定性的，你會有網路問題，資料庫也可能掛掉，誰知道呢，所以並不是完全確定性的，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=361s" target="_blank" rel="noopener noreferrer">06:01</a> 但大多數時候，你有一份規格，照規格實作程式碼，就能相對準確地預測它會做什麼。AI 系統（包括 agent，也包括監督式學習系統、深度學習系統）的一個挑戰，是你永遠無法事先確切知道它們會做什麼，因為 AI 系統是用大量資料訓練出來的，而我們常常就是不太清楚資料裡發生了什麼、學習過程中發生了什麼。這就是為什麼當你把軟體組裝起來時，會多出一層不確定性：你不知道它實際上會做什麼。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=396s" target="_blank" rel="noopener noreferrer">06:36</a> 所以相較於傳統軟體工程，打造 AI 系統是個更需要反覆迭代的過程，很多時候可能會想太多，但有時候正確的做法就是直接坐下來，給 LLM 下提示詞，隨手拼湊出一個快速粗糙的 agent harness，或隨便拼湊點什麼，然後看它在哪裡失敗，再用這個來聚焦你的注意力，用更有系統的方式把它做得更好。所以就算是我的很多程式，如果我要做一個 agent harness，或者，我們來看看，你想做一個新的 coding agent，隨便舉個例子。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=430s" target="_blank" rel="noopener noreferrer">07:10</a> 我們已經有很好的 coding agent 了，對吧？但如果你決定在課堂專案或興趣專案中做自己的 coding agent，它會在哪裡失敗？是 memory compaction？是不擅長遵循指令？是你的工具集不夠好？是不擅長推斷使用者意圖？是太吃資源？還是 token 消耗太高？就像是，除非你已經做過 coding agent，否則其實很難知道答案。所以非常容易選錯要聚焦的東西。你可能會說，噢，我想花 3 個月為我的 coding agent 做更好的工具，但實際上也許你應該直接，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=465s" target="_blank" rel="noopener noreferrer">07:45</a> 我不知道，給它一組簡單的工具、一個 bash shell，也許再加上沙箱與護欄，然後看看什麼有效。所以這就是為什麼我發現，那種一開始的直覺——做出有適當沙箱與監控的快速粗糙實作，對吧？也就是用負責任的方式去做，才不會做出某個瘋狂的 agent，造成損害，或把正式環境的資料之類的刪掉。所以用安全、負責任的方式去做，在我看來仍然是我所知打造這些東西最好的方法，對大多數應用來說是這樣。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=499s" target="_blank" rel="noopener noreferrer">08:19</a> 噢對，我上個週末做了一件事。發現——我就不說了，細節也許我不該分享，但我用了一個公開 API，結果發現自己遠在他們公佈的門檻之下就被限流了，對吧？所以如果我沒有去試，我根本不會知道這家公司實際實作的速率限制，遠低於他們網站上寫的。這對我來說就是說不通。我覺得，所以這個工具是壞的。只好為我的 agent 另找工具。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=529s" target="_blank" rel="noopener noreferrer">08:49</a> 所以我發現很多這類事情，你得靠實際去試才會發現，而不是靠理論推演。</p>
+<h2 id="sec-4">章節 4：打造 agent 算得上優雅嗎？（08:56）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=537s" target="_blank" rel="noopener noreferrer">08:57</a> 好，我覺得你把 agent 可能在哪裡失敗的範圍分享得很好。我確實想指出，從你描述的過程中我觀察到一點，它不像過去那樣，如果想想機器學習，它其實是個非常優雅的過程。有一個非常明確的問題，你知道怎麼把它們公式化成目標，也有一整套解法在想怎麼去逼近它。如今用 agent，感覺是個非常黑箱的過程。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=567s" target="_blank" rel="noopener noreferrer">09:27</a> 有各種元件需要設定，但沒有一個乾淨的配方告訴你：好，我該這樣學習。像是新東西不斷冒出來。感覺這個過程非常零散，你可以改進不同的元件，但不知道這裡什麼才是真正好的、優雅的解法。我們該如何在這麼龐大的設計空間中摸索，甚至思考是否有原則性的方法可以進一步提升 agent 的表現？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=599s" target="_blank" rel="noopener noreferrer">09:59</a> 我想也有很多關於遞迴式自我改進的討論，也就是如果有非常明確的訊號，也許不用人類在那邊玩 agent、看它表現如何，我們其實可以讓模型自我改進。嗯，我想問你對這點怎麼看？畢竟你早年在機器學習方面也做過很多很棒的工作。我對你說的話感到意外的是，你覺得機器學習和我們一直在做的東西很優雅。噢，對啊。至少，也許我認為機器學習的理論非常優雅，但實際打造能運作的機器學習系統，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=636s" target="_blank" rel="noopener noreferrer">10:36</a> 很多時候就是跑跑看、做錯誤分析、想辦法調整特徵、想辦法取得更多資料。就像資料工程，發現這個資料來源其實很髒，所以重寫腳本來清理那些資料。然後你要擔心買更多資料的成本。那是很多很工程的工作。順帶一提，我其實記得在深度學習興起之前，大概將近 15、20 年前，深度學習被批評為不優雅，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=666s" target="_blank" rel="noopener noreferrer">11:06</a> 我是說，那時候我算是個年輕得多的教授，非常資深的教授會說：Andrew，別做這個機器學習、深度學習的東西。你根本不知道自己在做什麼。你只是在亂搞神經網路的層和神經元的連接。這全都是經驗堆出來的一團亂，而且他們說得沒錯，但我想隨著我們磨練出怎麼處理深度學習演算法這團怪異亂局的直覺，也許我們就把它包裝得更優雅了。我不知道。我認為優雅在於，潛力、方向其實是非常可預測的。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=703s" target="_blank" rel="noopener noreferrer">11:43</a> 你可以預期：噢，如果我這樣改目標，它很可能就會往這個方向走，你甚至可以有某種證明或保證；相較之下，感覺 agent 的行為就是真的更難預期，對吧？我懂了。對，沒錯，這倒是真的。也許有一個辦法可以把這種不確定性管住——你說得對，它比監督式學習大得多——我還是覺得，無論是監督式學習</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=733s" target="_blank" rel="noopener noreferrer">12:13</a> 還是打造 agentic workflow，自動化人類能做的事，都比嘗試 為連人類都做不到的事打造工作流程容易得多，純粹是因為錯誤分析的過程感覺更有系統。所以以 agentic workflow 來說，我想完成某項任務，比方說，典型的業務流程自動化，對吧？我不知道。也許不是最令人興奮的，但這其實很重要。下載一張財務發票、把 PDF 轉成 LLM-ready 的 markdown、讓 LLM 處理它、標記它、轉送到正確的地方，諸如此類的某種工作流程。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=772s" target="_blank" rel="noopener noreferrer">12:52</a> 因為人類知道每一步怎樣才是好答案，所以如果 agent 走了不正確的步驟，你不只是在 agent 的層次除錯，你可以找出 agent 走的那一步到底在哪裡偏離了人類會做的，並用它來引導 agent。相對地，如果我們想為連人類都不知道怎麼做的事建立工作流程，那就沒有人類水準的表現或人類會採取的步驟可以當參考，也就比較難腦力激盪出現在該怎麼做。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=804s" target="_blank" rel="noopener noreferrer">13:24</a> 所以也許這就是為什麼，如果你想用 agent 去證明從來沒有人證明過的全新數學定理，我認為那比較難除錯，除非你拿人類已經證明過的定理來除錯，因為那樣可能行得通。但我認為我看到企業在做的許多應用，是想把人能做的事情自動化。而且事實證明——噢，以防聽起來像我在講 AI 搶工作、AI 把人的工作自動化，那其實不是我看到企業這麼做的主要動機。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=837s" target="_blank" rel="noopener noreferrer">13:57</a> 是的，企業有時會把人做的任務自動化來省成本，但更有意思的用例是，你可以把人正在做的事自動化，好讓它快上 1,000 倍，或者做到多 1,000 倍的量，而不只是省成本。我其實覺得在實際的商業落地中，那令人興奮得多，不過我想正因為有那個錯誤分析，用這種方式往往比較容易。</p>
+<h2 id="sec-5">章節 5：人的優勢：可驗證與判斷型任務（14:21）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=861s" target="_blank" rel="noopener noreferrer">14:21</a> 這對你來說有道理嗎？有。好，我要再問一個問題，也許可以再深入探究一下。你談了很多人類在這個過程中的能動性，像是我們做錯誤分析、我們到處試試看，然後預測使用者需求或市場需求在哪裡等等。所以我想，也許退一步來看。你認為現在人類的優勢是什麼？我想很多人非常擔心，隨著 AI 越來越強，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=893s" target="_blank" rel="noopener noreferrer">14:53</a> 我們今天做的許多任務或工作，可能在某種程度上被自動化。而且現在我想 AI 可以解還沒解開的數學問題，數學家對自己的職涯非常焦慮。那麼人類的優勢是什麼？如果你想對我們今年即將畢業的 CS 學生說些什麼，或明年畢業的學生，你認為這裡有哪些人類的優勢，我們在今天這麼令人困惑的世界裡又該怎麼進行一場非常冷靜的對話？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=927s" target="_blank" rel="noopener noreferrer">15:27</a> 是的，我知道很多人很焦慮，許多剛畢業的人在就業市場上很辛苦，許多職務的工作，不只是 CS 畢業生，感覺沒有像以前那麼多。所以我認為這種焦慮是真實的。同時我認為有非常大一批任務，是人類比 LLM 和 agent 擅長得多的，而且在很長一段時間內都會是如此。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=962s" target="_blank" rel="noopener noreferrer">16:02</a> 智慧是鋸齒狀的，意思是 AI 在某些事情上非常強，在另一些事情上卻非常差，讓人覺得：如果你能做這個，為什麼做不了那個，對吧？所以我們知道智慧、人工智慧是鋸齒狀的。而我認為 AI 在可驗證的任務上的表現——像是寫程式、證明數學定理，這些有客觀正確答案、常常可以自動驗證的事——和 AI 在無法驗證的任務或判斷型任務上的表現之間，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=994s" target="_blank" rel="noopener noreferrer">16:34</a> 我認為那個差距比大多數人意識到的更大。如你們許多人所知，對可驗證的任務，我們訓練 LLM 和 AI agent 的技術要好上太多，因為你可以建立一個強化學習的 gym 或建立模擬環境，讓你的 AI 系統嘗試這項任務數百萬次，並自動評分：它有沒有解出那個數學定理？它程式碼寫得對不對？它有沒有得到正確的事實答案？並用這些來做強化學習或其他技術。所以事實上，監督式微調也是，可驗證的任務比較容易取得標籤。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1027s" target="_blank" rel="noopener noreferrer">17:07</a> 總之，讓 AI 在可驗證的任務、也就是有客觀對錯答案的任務上表現好，容易得多。但事實證明，我們每個人做的許多工作中，有非常大一批是判斷型任務或無法驗證的任務，沒有唯一正確的答案，而是有多個好答案和多個壞答案，給出好答案遠比壞答案更有價值。舉例來說，你該為電腦系統建立什麼系統架構？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1058s" target="_blank" rel="noopener noreferrer">17:38</a> 或者在這一長串產品功能中，你該先做哪一個？或是稍微跳出科技領域，如果你想行銷一項產品，該用什麼行銷口號？你該先把這項產品行銷到哪個國家？你該針對哪個年齡層來打造？你現在該為公司聘請業務副總裁（VP of sales），還是再等 6 個月？所以事實證明，生活中有大量沒有唯一數學正確答案的判斷型任務，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1089s" target="_blank" rel="noopener noreferrer">18:09</a> 而我們讓 LLM 和 agent 在判斷型任務上表現好的技術，就是做得非常吃力。說清楚一點，我們可以讓 LLM 在這些任務上做得更好，但要花一大堆工夫。所以前沿公司如果想在判斷型任務上做好，比如醫療診斷之類的，有一套流程。你得聘請一大批專家，付他們很多錢去標註資料，然後也許做 某種組合：用他們必須取得授權的相關資料做預訓練，也許是中期訓練，也許是後訓練。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1125s" target="_blank" rel="noopener noreferrer">18:45</a> ［嘆氣］你可以做 RL gym，但獎勵函數不太對，所以你算是做得出來，但會出現獎勵駭取，或者發現它沒有對齊，你可以調整獎勵函數。所以我們確實可以在判斷型任務與無法驗證的任務上取得進展，但這樣做的過程，比在可驗證的任務上做好要慢得多、痛苦得多。然後還有一個有趣的效應，就是在有對錯答案的可驗證的任務上，基準測試也容易得多。所以大多數情況下，我們往往只對可驗證的任務做基準測試。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1158s" target="_blank" rel="noopener noreferrer">19:18</a> 所以我認為大部分社會……噢，如果你回顧過去幾十年的 AI 進展，每當 AI 有某個突破，人的天性就是過度類推，以為它在其他事情上也同樣厲害。所以當 IBM Watson 在《Jeopardy!》贏了，很多人覺得：哇，AI 能贏《Jeopardy!》比賽。它會變得好聰明。但它沒有泛化。連 AlphaGo 也是，AI 可以贏圍棋。大家會想：好吧，那它結果還能用在什麼別的地方？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1191s" target="_blank" rel="noopener noreferrer">19:51</a> 或者當世界西洋棋冠軍 Garry Kasparov 輸給 Deep Blue，在西洋棋上被擊敗，同樣令人興奮，但它的泛化程度沒有人類想像的那麼大。此刻我看到的是，AI 在可驗證的任務上有驚人的進展、真正有價值的進展。它在判斷型任務上也有一些進展，但我看到一個巨大的差距，而且許多人在過度類推，或者坦白說，對判斷型任務的進展過度樂觀。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1223s" target="_blank" rel="noopener noreferrer">20:23</a> 而我認為在那些判斷型任務裡，人其實仍然有非常大的角色可以扮演。</p>
+<h2 id="sec-6">章節 6：聊天機器人、學習與判斷力（20:28）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1229s" target="_blank" rel="noopener noreferrer">20:29</a> 是啊，聽你談這個人類優勢的問題，其實讓人很安心。而且我個人也同意泛化這方面的看法。你多次提到一個詞，就是「判斷」。我其實想再多談這點，因為這對許多教育情境來說很重要。如果想想人類是怎麼獲得判斷力的，大多數時候我們其實都是經過一個學習的過程。我們學寫程式，之後才能判斷什麼是好的程式碼，也才知道怎麼把軟體設計得更好。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1267s" target="_blank" rel="noopener noreferrer">21:07</a> 我們長時間處理某些類型的問題，累積經驗，就知道什麼是好的判斷、什麼是壞的判斷。所以這似乎是一個學習的過程。今天我們會說，coding agent 很厲害。我們很多人，只要有想法，我認為 coding agent 其實能幫你非常快把東西做出來。把這點對應到現在的學習過程，其實作業很容易就能完成。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1299s" target="_blank" rel="noopener noreferrer">21:39</a> 你大概只需要花幾個小時，作業就解完了。這真的在改變人們實際上學習、取得那種判斷力的方式。今年稍早還有一項很有意思的研究，顯示如果追蹤學生，他們的作業成績其實愈來愈高，但如果是考試，考試的平均分數其實大幅下降。所以似乎出現了某種技能萎縮。但同時，人類的優勢其實就是判斷力。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1333s" target="_blank" rel="noopener noreferrer">22:13</a> 那麼我們該如何看待這件事？要如何真正——我不知道這個詞用得對不對—— 但要如何真正讓人們有這種有生產力的摩擦，學會與 agent 合作所需的關鍵技能？是啊，我想我們社會對待學習的方式確實有問題。我很想投入解決這件事。有些事情我還沒公開談，但我想我們——我只想談她剛才說的其中一部分，我覺得很重要。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1368s" target="_blank" rel="noopener noreferrer">22:48</a> 我要說一件聽起來可能有爭議的事，但有越來越多、數量龐大的嚴謹研究有力地支持它。我要說的是：AI 聊天機器人對學習很糟。而且正如剛才提到的，我想我們憑直覺就知道這點，即使在大學的情境裡也是。使用 AI 聊天機器人的學生，作業分數比較高，但閉卷期末考分數比較低，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1398s" target="_blank" rel="noopener noreferrer">23:18</a> 我們都知道這點。這是因為把認知外包給聊天機器人——這是個專業術語，指的是讓聊天機器人替你思考——代表你學到和記住的東西少很多。我不確定你指的是不是 UPenn 那項研究，它顯示期末考分數低了 17%，或者說，使用聊天機器人的學生閉卷數學成績低了 17%。讓我擔心的是，正規教育體系裡出現越來越多這類研究，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1429s" target="_blank" rel="noopener noreferrer">23:49</a> 也就是中小學（K-12）和大學，這類學習通常是在這些地方被研究的。我相信這種由聊天機器人造成的學習損失，在成年專業人士身上也非常明顯地發生。如果 UPenn 的研究顯示 17% 的學習損失，也就是分數低 17%，而且如果我們把這種學習損失，不只看這一次，而是經過多年正規教育累積下來，然後在成年人身上，經過多年</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1462s" target="_blank" rel="noopener noreferrer">24:22</a> 成年後的非正式教育累積下來，我認為學習損失會非常大。不過談到人們怎麼學會軟體工程裡的這些技能，也許 其實在很多 STEM 領域，我們花很多時間教人什麼是正確答案。我喜歡在 STEM 領域工作，有個好處、一個原因，就是有正確答案。得到正確答案感覺很好，像是你解 LeetCode 題目、解開謎題、程式碼跑起來的時候，感覺很好，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1500s" target="_blank" rel="noopener noreferrer">25:00</a> 那就是很有趣。不幸的是，像這樣有正確答案的可驗證的任務，正是 AI 變得非常擅長的，所以人們必須轉向做更多無法驗證的 或更多判斷型任務，這對 STEM 教育體系是個挑戰，它過去一直偏向教正確答案，而不是需要判斷、答案不明確的情況，而且我想，我們在 Stanford，顯然我愛高等教育，我們都支持高等教育，它是一股很大的善的力量，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1534s" target="_blank" rel="noopener noreferrer">25:34</a> 但我想我們面前也有一項挑戰，就是要大幅改造我們 實施中小學（K-12）和高等教育的方式，好教更多判斷型任務。也許有一件讓我興奮的事——雖然我說過 AI 聊天機器人對學習很糟，噢，而且這有特定原因。想想 AI 聊天機器人是怎麼打造的，它們是設計來幫你把工作做完的，而且它們很擅長把工作做完，所以就拿它們來做這件事。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1566s" target="_blank" rel="noopener noreferrer">26:06</a> 但它們從來不是設計來幫你學習的，這也是為什麼我上週問聊天機器人的許多答案，我不知道自己現在還記不記得，對吧？我知道有人會說，可是不是也能從聊天機器人學習嗎？我會說，是的，理論上可以從聊天機器人學習，就像理論上可以靠滑社群媒體學數學一樣。因為社群媒體上其實有一堆很好的數學影片。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1598s" target="_blank" rel="noopener noreferrer">26:38</a> 但我從沒叫任何人把主流社群媒體平台當作學數學的方式。絕大多數人使用社群媒體的絕大多數方式，都不利於學習，絕大多數人使用聊天機器人的絕大多數方式，也都不利於學習。不過也許有件讓我興奮的事，你知道的，我花了很多時間在 LearnVector，那是一個團隊，正努力用 AI 發明新一代的學習</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1628s" target="_blank" rel="noopener noreferrer">27:08</a> 體驗，這些體驗是設計來幫你學習，而不只是設計來幫你把事情做完。關於這點，幾週或幾個月後我會再多說，不過 LearnVector 的好處，以及我們現在能做的，是設計更個人化的一對一學習體驗，而不是像 Coursera 等等所能提供的一對多學習體驗。所以我想是有希望的，但還有很多工作要做。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1661s" target="_blank" rel="noopener noreferrer">27:41</a> 是啊，我想把我們談過的很多事情綜合起來，我認為確實有一個領域，是我們需要想想，對 AI 或 AI agent 應該有什麼樣的新目標。過去我想很多想法是，讓我們打造這個 AI 來幫我們把事情做完，但今天我們知道還有其他面向，例如「我們該如何打造 AI 來幫助我們學習？」我們要怎麼打造 AI 來幫我們理解 AI 產出的東西？因為 AI 能產出的成果、解決方案，其實遠遠超過人類消化得了的。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1699s" target="_blank" rel="noopener noreferrer">28:19</a> 所以光是想想 AI 怎麼幫助人類監督、理解、教我們，跟我們協作，我認為其中很多會是非常重要的面向，而它們過去沒有被好好定義。</p>
+<h2 id="sec-7">章節 7：還要寫程式、審查程式碼嗎？（28:34）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1714s" target="_blank" rel="noopener noreferrer">28:34</a> 說到監督，我這裡確實有一個很有爭議的問題。也許它有兩個部分。第一，我們還該寫程式嗎？第二，我們該審查程式碼嗎？如果該，那要持續多久？如果不該，那身為 CS 領域的人，我該做什麼？對，我會說……其實我幾乎已經不再手寫程式了，而且我不懷念。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1745s" target="_blank" rel="noopener noreferrer">29:05</a> 我覺得……我不知道，我以前是個相當不錯的 Python、C++ 開發者，也許現在還是，我不確定。但我確實覺得，有許多 Python 語法的細節正從我腦中漸漸淡去。還有，我不知道，也許你們用過 pandas 的 data frame 來做資料分析。坦白說，我以前記得——嗯，我現在其實還記得一點點——所有那些為了處理資料而必須寫的晦澀咒語，而我其實滿高興自己正慢慢忘掉那些程式語法。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1778s" target="_blank" rel="noopener noreferrer">29:38</a> 至於審查，你還會審查程式碼嗎？坦白說，我其實已經放棄用肉眼審查程式碼了，因為早在很久以前——其實甚至不是最近的事—— 因為我的 AI 系統產生了非常多程式碼，就算只審查其中極小的一部分，我也會變成一個超大的瓶頸。所以我……如果你不審查程式碼，你怎麼知道它是正確的？你怎麼知道它沒有引入任何其他後門？沒有毀掉你的程式碼庫，就像……你是從哪裡取得這方面的證據或信任的？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1811s" target="_blank" rel="noopener noreferrer">30:11</a> 我想是因為我從事 AI 工作很長一段時間了，也許在情感上 我早就習慣了：我並不完全了解自己正在打造的這些東西在做什麼，但我會透過其他機制建立信任，例如嚴格的測試和護欄，有時還有非常強的統計保證，但 有時也包括用程式碼強制執行的護欄和沙箱，以確保系統安全地運作。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1844s" target="_blank" rel="noopener noreferrer">30:44</a> 也許就舉一個簡短的例子，我週五 晚上做了很多原型的那個東西，說來話長我就不細說了，我想打造一個新的 coding agent 來試一些東西，對吧？coding agent 會做很多很多事，所以我只給我的 coding agent 能在某個工作目錄下運作的工具，而我知道這些工具只能存取 coding agent 那個特定工作目錄裡的檔案。所以我真的不在意，因為我知道這些工具對 agent 來說是非常嚴格的沙箱，所以我想，好，我知道它不可能造成任何損害，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1883s" target="_blank" rel="noopener noreferrer">31:23</a> 因為那些工具完全沒有給 agent 任何那個特定工作目錄以外的存取權，所以我發現，即使 我對 LLM 不做怪事沒什麼信心，我知道在那個情況下它不可能做出任何壞事，因為有某種以確定性程式碼為基礎的沙箱，嗯，對 而且……也許我在職涯中看過的另一件事是，當你管理團隊時——我很幸運能帶過很多非常棒的團隊。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1919s" target="_blank" rel="noopener noreferrer">31:59</a> 但同時，當你讓一位工程師寫了一堆程式碼，你真能確定那位工程師的程式碼是對的嗎？雖然幾乎所有和我共事過的工程師都非常出色，但遺憾的是，我很不好意思地說，我們的團隊 儘管盡了全力，有時還是會發布有 bug 的程式碼，有時還是會把上線後就掛掉的東西推上正式環境，儘管身為人類，我們已經盡了最大努力 然後我們把它修好，而且我們有 CI/CD 和修復機制，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1952s" target="_blank" rel="noopener noreferrer">32:32</a> 我們也有很多防護，讓我們就算我不見得每次都能寫出正確的程式碼，還是能放上足夠的護欄來平衡，讓它運作。所以也許是因為……也許是因為我在職涯中發布過不少有 bug 的軟體，我覺得我使用 coding agent 時，也許比一般人更自在。這其實非常有趣。我對 coding agent 的感受絕對是相反的。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1983s" target="_blank" rel="noopener noreferrer">33:03</a> 我想這可能只是時間問題，等到我們能對 coding agent 的正確性、獎勵駭取和許多行為有真正好的保證的時候。短期內，我是說，我們當然可以讓 coding agent 有寫程式碼的能力，但我還是覺得需要審查程式碼，確保一切順利。這、這個……你……你會審查你的程式碼嗎？哇。我是說，讓你的隊友來審查程式碼。我懂了，哇。對。好，那讓我分享一個很有趣的思想實驗。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2014s" target="_blank" rel="noopener noreferrer">33:34</a> 現在在公司裡的情況是，你有一個 coding agent，你用 coding agent 來寫程式碼，然後其他人用 coding agent 來審查程式碼，這些全都被推到你的正式程式碼庫。這個流程看起來還可以，但我一直擔心，好，超過某個門檻之後，整個程式碼庫可能會崩潰。也許功能上沒問題，但很多其他方面會變得真的無法控制。我喜歡你舉的例子，和盡最大努力讓東西能運作的工程師共事。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2048s" target="_blank" rel="noopener noreferrer">34:08</a> 而且我認為這裡有一個關鍵差異。對人類，你和對方之間有一種很有趣的心理契約，你知道這個人有多厲害。你知道他們正盡最大努力。你可以預期某種風險，而且你知道那風險有多高或多低。至於 coding agent，我認為它們非常非常強大，但另一方面，也很難預測究竟會出什麼差錯。像是在這門課前面，我們其實分享過幾個例子，我記得有一個是有人讓 coding agent 實作一個供使用者註冊的網站等等。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2087s" target="_blank" rel="noopener noreferrer">34:47</a> 其中一個案例是有人想要註冊，他的名字叫 John，然後模型告訴他：嘿，其實 John，你的密碼跟另一個使用者 Rick 一樣。結果，我是說，這件事真的在社群媒體上傳開了，對吧？所以這類事情，我覺得只有到了部署階段，你才知道 coding agent 的錯誤有多糟。所以短期內，我認為我們仍然需要某種嚴謹的流程來審查程式碼。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2120s" target="_blank" rel="noopener noreferrer">35:20</a> 不過，如果隨著時間過去，出現了很有意思的證明或保證，告訴我：嘿，我們有形式化方法 或其他方法，可以告訴你，在 99.8% 的情況下，你應該信任某種類型的 AI 產生的程式碼，那我就會對跳過程式碼審查流程感到更安心。對，沒錯，我想有一點我要先說清楚，coding agent 在我的許多 正式專案上搞砸過很多次，我們有資料被永久刪除，很不幸；幸好沒有釀成大禍。coding agent 曾引入一個安全</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2156s" target="_blank" rel="noopener noreferrer">35:56</a> 漏洞到我們的一個正式網站，一個相當重要的網站，我就不說是 哪一個了，因為我們為了測試加了一個後門，卻把後門留在那裡，變成一個安全漏洞。我們還發生過什麼？這類事情我們碰過一堆。但同時，很遺憾，我的人類工程師或我個人，在發布各種正式環境的軟體時也犯過一堆錯誤。是啊，我不知道，這……我們是不是還該……我想，也許把時間推到明年春天，人類還該審查程式碼嗎？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2194s" target="_blank" rel="noopener noreferrer">36:34</a> 其實有一件事讓我意識到某些事，就是 當我審查別人的程式碼時，我會盡力去做，但老實說，我不確定現在由我來審查你的程式碼，會比 coding agent 審查別人的程式碼好多少，所以我有點納悶。我不知道。也許我只是不太會審查程式碼。我沒那個耐心。我［笑聲］不知道。好，我最後再問下一個問題，然後我想我們很想聽聽在場各位有什麼問題。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2232s" target="_blank" rel="noopener noreferrer">37:12</a> 好。最後一個問題有點……我想用那個詞。不過我可以先說一件事嗎？我覺得另一件重要的事是 我認為對於很多這類應用，我發現了一件事。不理解就 vibe coding 的人，會遇到更多這類漏洞、荒謬的架構、資安問題，比起理解權衡取捨、懂得設計系統架構的真正軟體工程師。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2264s" target="_blank" rel="noopener noreferrer">37:44</a> 喔，原來在我的團隊裡，「vibe coding」這個詞後面幾乎總是接著「理解」這個詞，對吧？還有，我想如果你在做快速粗糙的原型，那沒問題。你就……誰在乎架構？也許沙箱安全環境就可以了……但我發現不是工程師的人，他們不懂電腦怎麼運作、網路怎麼運作、基本的資安模型、機器學習系統怎麼運作、怎麼做資料工程。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2294s" target="_blank" rel="noopener noreferrer">38:14</a> 軟體工程很大一部分都與權衡取捨有關，對吧？什麼是安全性對上延遲、對上程式碼可維護性、對上延遲成本、對上其他什麼的取捨？而那些不了解機器學習基礎或軟體工程基礎的人，往往甚至不知道存在哪些權衡取捨需要做抉擇。當你在不知道有哪些取捨需要做的情況下提示 LLM，LLM 就會隨便挑一個設計點，而那往往不適合你的應用。舉例來說，如果有人不知道資料庫有不同類型，那你就不會提供上下文來幫助它做決定。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2332s" target="_blank" rel="noopener noreferrer">38:52</a> 到底是 SQL、NoSQL、文件儲存庫、向量資料庫，還是其他什麼怪資料庫？所以它就隨便挑一個，因為它其實缺少上下文，而你還不知道該給它什麼上下文來幫助它形成那個決策。這就是為什麼我認為很多軟體、很多這類決策，包括架構、拆解，什麼才是正確的抽象——懂軟體基礎的人知道可以做哪些取捨，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2364s" target="_blank" rel="noopener noreferrer">39:24</a> 而且會傾向去提示、檢查並驗證那些架構決策。這也會帶來可靠得多的軟體。然後我也發現，因為，我不知道，我被 coding agent 燒過好幾次，幸好是在安全的環境裡。沒錯，我們有幾樣出錯的東西上了正式環境，但我們也做過大量沒有進到正式環境的東西，因為我們在上線前就抓到問題了。而那些多次反覆，看到 coding agent 搞砸的許多種方式，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2397s" target="_blank" rel="noopener noreferrer">39:57</a> 也許幫助我們校準最常見的失效模式是什麼；看過那些失效模式之後，我覺得，我不知道，現在我有某種直覺，比如你開一個，然後只打：生成一個 subagent，做深入的資安審查，就寫類似這樣的東西。我做過夠多次了，所以對我能在多大程度上信任它有某種直覺，對吧？也就是說，雖然不是完全信任，但還是很有幫助。而且我認為，當你對這些不同的做法累積足夠多的次數，它還是遠遠談不上完美。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2432s" target="_blank" rel="noopener noreferrer">40:32</a> 我想，我不會想在沒人審查過程式碼的情況下，產生一枚由 AI 寫程式的太空火箭。但相對於風險來說，在很多事情上它也是可以接受的。所以我算是說服你，還是需要人來審查程式碼了？在某些 事情上。我是說，不是，坦白說，如果你在［笑聲］為太空梭寫程式，而且只有大約 500 行程式碼，對，那就派個人去審查它，對吧？所以……對某些事情，如果程式碼不多、風險又夠高，我們不需要教條式地說人不該看程式碼。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2466s" target="_blank" rel="noopener noreferrer">41:06</a> 當然，去審查。但對於很多由 AI 寫了 10,000 行程式碼的正式系統，我覺得如果 AI 寫程式碼寫得這麼快，而人類，我不知道，什麼？審查得慢 10 倍、100 倍，那麼如果你得用肉眼審查，人類審查就真的會變成巨大的瓶頸。</p>
+<h2 id="sec-8">章節 8：精簡的程式碼與 token 誘因（41:29）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2492s" target="_blank" rel="noopener noreferrer">41:32</a> 我其實覺得最後這點可能是個值得思考的開放問題。我們有一項證據：如果找人類專家為某類問題寫修補程式，修補程式的長度其實很短。如果讓 coding agent 做同樣的任務，最後程式碼會長上好多倍。所以這方面似乎有點什麼。所以我想，我的研究思維是：我們能不能讓 coding agent 輸出程式碼的方式，在我們想要的時候，很容易讓人類監督或審查？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2528s" target="_blank" rel="noopener noreferrer">42:08</a> 所以寫出幾千行程式碼，預設並不是好事，它們應該用清楚、而且在我們想要時也容易讓人類理解的方式來寫程式碼。那你覺得，這能不能成為一個值得關注的新維度，當作最佳化目標？我同意你三分之二。我想沒錯，coding agent 不知為何，往往會寫得非常非常長、非常冗長。坦白說，我之前讓 coding agent 做一個空白網頁，不知為何，即使是什麼都沒有的網頁，也有一大堆 CSS，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2562s" target="_blank" rel="noopener noreferrer">42:42</a> 我不知道，我覺得如果照她說的，寫更短、更容易解釋的程式碼，也會讓程式碼更容易被 AI agent 審查，不只是方便人審查。所以我想這也會 也省下很多 token。對，沒錯。不過坦白說，有一件我覺得很遺憾的事實是，有不少 AI 公司其實有誘因，讓我們用更多 token。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2592s" target="_blank" rel="noopener noreferrer">43:12</a> 我想是 Satya 說過，要用跟你的 AI 模型供應商不同的 harness。而且我發現，我在各大前沿實驗室有很多朋友，希望他們做得好，但我發現，有時使用某些 coding harness 時，token 消耗感覺比實際需要的還高。</p>
+<h2 id="sec-9">章節 9：學術研究與前沿實驗室的資源（43:36）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2618s" target="_blank" rel="noopener noreferrer">43:38</a> 好，這其實正好帶到我的下一個問題，這個問題某種程度上有點令人難過，也有點辛辣。所以我想，今天我們想到 agent，甚至在這門課裡，我們需要資源才能真的打造 agent，特別是如果你做的研究或專案，需要 agent 執行非常長期的任務，甚至要有一組 agent 一起合作。有很多開放的挑戰，例如 OpenAI Hugging Face 事件，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2652s" target="_blank" rel="noopener noreferrer">44:12</a> 你真的需要長時間觀察 agent 作為團隊一起運作，才能觀察到某些有重大後果的風險。甚至光是學生或學術團隊正在做的許多探索，感覺我們現在處在一個受資源高度限制的階段。也許這不是歷史上第一次，但我想從你的角度了解，學術界有什麼獨特的定位，或說學術研究，當前沿實驗室擁有這麼多資源，不只能做大型語言模型研究，也能做 agent 研究的時候？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2691s" target="_blank" rel="noopener noreferrer">44:51</a> 我們該如何應對這種局面？我們可以期待哪些改變？是啊，我想我們在 Stanford 很幸運，資源相對充足，但還是不如任何前沿實驗室那麼充足。當我看其他許多大學的資源水準，坦白說，我看過其他大學的教授問博士生 能不能自己出錢買 GPU，因為系上就是沒有錢，結果有些博士生被放在無法兩全的處境。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2725s" target="_blank" rel="noopener noreferrer">45:25</a> 這其實……所以我認為全球學術研究缺乏資源這件事，感覺不太好……我想想。然後一個樂觀的理由是，事實上幾十年來，我想不起歷史上有任何時刻 學術界的人曾覺得自己有資源。在我整個職涯中，我想我還沒遇過任何一位機器學習工程師覺得自己的算力夠用。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2764s" target="_blank" rel="noopener noreferrer">46:04</a> 坦白說，你想給我多少算力都行，我會全部用光，然後說我希望還能更多，對吧？也許我對學術界能做什麼仍然樂觀的一個原因是，如果看看頂尖的 AI 會議和論文，以及我們所有 Stanford 同事 和世界各地同事發表的東西，學術界在資源遠低於前沿實驗室的情況下，仍然做出了一大堆很了不起的成果。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2795s" target="_blank" rel="noopener noreferrer">46:35</a> 所以我其實仍然相當樂觀，但同時，美國 和其他許多國家削減研究經費，看起來相當嚴峻，而且我確實擔心，美國和全世界的這個學術研究體制，如果研究經費被削減得夠多，會讓這個體制受到夠大的損害，以至於難以復原。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2828s" target="_blank" rel="noopener noreferrer">47:08</a> 是啊，這真是個很有希望的結尾。那麼，我想現場觀眾有沒有問題？好的，非常感謝 Andrew 和 Diyi。我們有一些線上的問題。所以如果你想完全匿名，可以在 Ed 上發問。不然我會在現場走動，Owen 也會幫我。不過也許我們可以先從……我想有人舉手了，然後我有一個線上問題。好，請說。</p>
+<h2 id="sec-10">章節 10：問答：開放權重與監管（47:29）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2852s" target="_blank" rel="noopener noreferrer">47:32</a> 你對開源與開放權重模型有什麼看法？你認為它們有足夠的後盾能與現今的實驗室抗衡並存活下來嗎？是的，我有信心開源和開放權重會存活下去。開源與開放權重面臨的最大風險，是有扼殺發展的法規被通過。到目前為止，各社群合力擋下了那些法規。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2883s" target="_blank" rel="noopener noreferrer">48:03</a> 那些法規仍有可能被通過，而且是打著虛假的 AI 安全名義；負責任當然非常重要。但我想你們很多人都知道，AI 安全已經被拿來當作對付開放權重模型的武器，但實際上跟真正的安全沒什麼關係，卻跟監管俘虜、跟想扼殺競爭的公司脫不了關係。但我認為開放權重模型背後有足夠的動能。而且大公司裡有夠多的重量級人物是它的堅定支持者，所以我其實樂觀認為開放權重會存活下來。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2921s" target="_blank" rel="noopener noreferrer">48:41</a> 但如果我們有更多人繼續努力支持這件事、對抗監管俘虜，我對它的存續會更樂觀，或是對抗那些常常打著虛假的安全名義通過扼殺性法規、讓大家難以釋出開放權重模型的人。是的，不過，你知道，只有一件事。我覺得有足夠的空間讓專有的封閉權重模型發展得很好、讓前沿實驗室發展得很好，同時也讓開放權重模型發展得很好。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2955s" target="_blank" rel="noopener noreferrer">49:15</a> 因為智慧被用在很多不同的事情上，從解決棘手的數學問題，到比較簡單的、也許是幫我的文章檢查文法，以及介於兩者之間的一切。所以智慧被用在非常廣泛的任務上，從簡單、中等到困難都有。因此我們會針對簡單、中等到困難的任務，使用許多不同的模型。這就是為什麼我認為有空間讓許許多多的模型都發展得好，包括光譜上各個位置的許多開放權重模型。就是這樣。</p>
+<h2 id="sec-11">章節 11：問答：職場的 AI 知識落差（49:40）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2984s" target="_blank" rel="noopener noreferrer">49:44</a> 我來問一個線上的簡短問題。Ng 教授，你預期 AI 原生的工作模式會如何普及到更廣泛的勞動力中？會是透過像 Coursera、deeplearning.ai、大學這類正規教育、雇主主導的培訓，還是自然形成的採用？你有多擔心早期採用者與其他人之間會產生持久的差距？此外，你是否看到大型民間企業有機會透過大規模為勞動力重新培養技能，來引領這場轉型？好的，謝謝。我想我知道有些人一直在談知識落差，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3017s" target="_blank" rel="noopener noreferrer">50:17</a> 這確實存在，但技術幾乎總是會這樣：知識落差會隨著時間縮小，對吧？我認為知識落差大概——我想實際上被明顯炒作到超出現實了。而且大多數前沿實驗室都相對很快就釋出模型，所以並不是前沿實驗室的員工會很長一段時間握有其他人都碰不到的秘密技術。例如，我們都看過圍繞 Mythos 的炒作，後來有很多人能使用它，Anthropic 發表了一篇文章，說，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3053s" target="_blank" rel="noopener noreferrer">50:53</a> GLM-5.0——是 GLM-5.2 還是 5.3 來著——具備的網路安全能力雖然沒那麼好，但也有 Mythos 相當可觀的一部分，而世界並沒有毀滅。所以在有限的一段時間內，只有一小群人能使用 Mythos。把它炒作一番，說：哇，太驚人了。但當世界其他人看到它時，我們會說：噢，這是不錯的技術，但沒有被說得那麼了不起。所以很遺憾，炒作那一點點優勢的誘因是存在的。因此每當前沿公司有一點優勢，就會被炒作一番。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3087s" target="_blank" rel="noopener noreferrer">51:27</a> 但請記住 6 個月前被炒作的東西——現在每個人都能用到 6 個月前被炒作的東西了，那個差距到底有多大？沒那麼大，對吧？所以平均而言，因為隨著技術進步，而且如果技術是斷斷續續地進步，對吧？它在某些地方進展很快，在某些地方比較慢，而在進步沒那麼多的那些地方，知識往往擴散得非常快。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3119s" target="_blank" rel="noopener noreferrer">51:59</a> 例如，顯然很多 LLM、agentic workflow 仍然在最前沿。那裡有很大的落差，而基本的 LLM 提示寫法，也還是有落差。我覺得有些人提示寫得好很多。有些人仍然不知道怎麼善用很長的上下文視窗。所以確實有落差。但坦白說，現在很多人已經學會相當不錯地提示 LLM，這就是為什麼 3 年前那種認為會出現提示工程師這個職業的想法—— 認為他們會因為更會寫提示而拿到每年幾十萬美元的薪水——是個愚蠢的想法，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3152s" target="_blank" rel="noopener noreferrer">52:32</a> 有一點提示技巧，很快就擴散到很多人身上。而且事實證明，LLM 經過訓練後，已經不需要我們 3 年前需要的那些晦澀咒語了。所以那個提示工程師的工作，還記得 3 年前被炒作得多厲害嗎？想想那些當時炒作它的人。那已經消失了。所以今天很多關於那個落差的炒作，它也會消失。我認為更大的差距不會在技術知識，而是在實際落地的 know-how。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3182s" target="_blank" rel="noopener noreferrer">53:02</a> 因為我在許多波技術浪潮中看到的是，技術重要，但技術會擴散；但在許多不同的產業裡，你要怎麼用它來改善銀行的運作？你要怎麼用它來改善醫療體系的運作？你要怎麼走進製造工廠，用它來改善降低成本、提高可靠度的方式？那才是我認為需要 10 年的地方。而且我其實認為領先團隊與落後團隊之間的差距會持續存在，但不會那麼神奇。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3216s" target="_blank" rel="noopener noreferrer">53:36</a> 至於 AI 原生團隊，我認為那其實是個很難的問題。是啊。我覺得那些知識沒那麼神奇，我想。人們把它說得比我實際感受到的還要神奇。但我想你們很多人都知道，對吧？AI 原生團隊的運作方式和非 AI 原生團隊差很多。我個人也參與過協助一些非 AI 原生團隊重組、變得更 AI 原生，這真的很難。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3247s" target="_blank" rel="noopener noreferrer">54:07</a> 所以我認為這個過程，我們大概還要做 10 年左右。噢，我認為培訓和教育是其中很大的一塊，但也不是唯一的一塊，因為一群 AI 原生的個人，不等於一個 AI 原生團隊，因為 AI 原生團隊不只是每個人都是 AI 原生，也在於團隊如何一起工作。所以把這點弄清楚，仍然是需要完成的事情中很大的一塊。不過這是個好問題。謝謝。事實上，你想分享一下嗎？你見過——你見過 AI 原生團隊嗎？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3277s" target="_blank" rel="noopener noreferrer">54:37</a> 這差很多。我其實只是想補充幾句。首先，我有個大膽的看法：今天任何學生或工作者，只要有足夠的動力想學某個主題，其實都可以用 AI 讓自己達到非常非常高的專業水準。這跟以前不一樣。以前如果你想成為好的 ML 工程師，你得接受統計、機率論、機器學習、深度學習等等所有這些訓練。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3308s" target="_blank" rel="noopener noreferrer">55:08</a> 學習的過程非常漫長。今天你真的只要坐在那裡跟 AI 聊天機器人互動、問問題、請它用你最喜歡的語言解釋名詞，做視覺化、動畫、故事，用很多方式真正把它學起來。所以看起來只要有動力，單一個人其實就能做很多事。從這個角度，我認為在 AI 的幫助下，知識落差或教育的門檻其實已經大幅改善。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3339s" target="_blank" rel="noopener noreferrer">55:39</a> 然後，既然我們談了很多判斷，我其實認為企業非常需要思考如何培訓或重新培訓他們的員工，因為現在就像你提到的，AI 專業知識和以前相比，需求沒有幾年前那麼大。判斷力，也就是在該領域多年解決問題的經驗，其實變得非常重要。它們是判斷力的基礎。因此，如果工作者真的知道如何用 AI 把任務做得更好、知道如何與團隊協調，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3373s" target="_blank" rel="noopener noreferrer">56:13</a> 感覺這會是一種比較自然的方式來提升勞動力的技能，而不是像「好，大家都要去上這個訓練營、修這門課」那樣。所以我覺得，在思考如何真正讓企業培訓員工這件事上，這會是一種新的思維。是啊，我知道。我想在這一點上你比我樂觀。是啊。也許我——我想自從有了網際網路，有動力的人確實可以去學很多東西，對吧？或者說，自從——我不知道，像是書籍出版以來，只要你的動力夠強，就可以去讀一堆教科書、自己做實驗、看網頁。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3409s" target="_blank" rel="noopener noreferrer">56:49</a> 我認為 AI 肯定讓這件事又容易了一步。但是——我不知道。我覺得即使對有動力的人來說還是很困難，但我同意它比以前容易。我想今年有幾個例子，高中生真的用 AI 做出了新的演算法，像是我們在 LLM 裡用的那種。我想有很多像這樣的——不是很多，但這類故事越來越多了。我認為這其實間接證明了 AI 真的能改變我們的學習與教育。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3443s" target="_blank" rel="noopener noreferrer">57:23</a> 是啊、是啊、對。我明白這一點。這真的很了不起，坦白說，申請 Stanford 的高中生有令人驚豔的專案，在 2、3 年前是無法想像的。我不知道。我認為動力是很大的一環。也許問題在於光有動力夠不夠。感覺我們還可以多做些什麼來幫助大家。</p>
+<h2 id="sec-12">章節 12：問答：AI 焦慮與給科學家建議（57:43）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3464s" target="_blank" rel="noopener noreferrer">57:44</a> 但我們會在未來 2 年內摸索出來。好的，謝謝。所以我其實第一個問題也是關於判斷力。喔，你談到了判斷力。其實我在想，如果人類專注在更多判斷的工作上，這可能意味著—— 我們會提供更多正確答案給 AI，讓 AI 可以自我改進。這表示 AI 可以更快地取代人類。那你對此有什麼看法？第二件事，如果可以的話，我的第二個問題是，如果你——</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3497s" target="_blank" rel="noopener noreferrer">58:17</a> 如果你只能給在……工作的那些人一個建議—— 我是指，特別是非 CS 領域的早期職涯科學家，像是物理、像是化學，所以就一個建議，你會給什麼？謝謝。好的，關於 AI 取代人類這個主題，我知道很多人都在擔心 AI 什麼時候會取代他們。我認為對許多人來說，最大的風險不是 AI 取代他們，因為坦白說，AI 就是沒那麼好用。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3535s" target="_blank" rel="noopener noreferrer">58:55</a> 我希望 AI 更好，但我就是不知道怎麼讓它做到很多我希望它能做的事。我認為最大的風險是人們主動放棄並退出，出於這種害怕 AI 會取代他們的恐懼，而實際上它並不能。我曾經和一位高中生聊過，她很沮喪，因為她在學寫作，覺得 ChatGPT 寫得比她好太多，那她何必還要試呢，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3567s" target="_blank" rel="noopener noreferrer">59:27</a> 因為她覺得，反正她永遠寫不出像 ChatGPT 那樣，何必費心。我覺得那很令人難過。這讓我很難過，因為我們每個人能貢獻的都比 ChatGPT 多得多，而且你知道，我不是很喜歡 AI 寫的東西。它就是想得沒那麼清楚。它缺少了上下文。它只是會非常有自信地說出一堆錯的東西。而且我擔心的是，我們能做什麼來鼓勵年輕人使用 AI，因為當然，為什麼不該用 AI 呢，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3600s" target="_blank" rel="noopener noreferrer">60:00</a> 但同時要認清 AI 不擅長的許多判斷型任務，並努力把那些學好。是的。有什麼要給新科學家的建議嗎？天啊，我不知道。也許有一件我看過的事，就是有很多課程、線上課程、學習資源之類的，是以通用的方式在教 AI，對吧？我的一些團隊，像是 DeepLearning.AI、Coursera，算是以通用的方式在教 AI，這很有價值。大家應該學 AI，但事實證明，當你看任何一個學門，各學門在該學門專屬的 AI 使用上都鑽得很深。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3639s" target="_blank" rel="noopener noreferrer">60:39</a> 所以我覺得像我這樣的人會說，每個人都應該學提示、每個人都應該學用 AI 寫程式碼。這些都是對的。每個人都應該這麼做。但當你是在某個學門工作的科學家時，我看過的所有學門，以及我看過的所有職業，像是行銷、招募、法律等等，其實都有非常針對特定領域使用 AI 的最佳實務。把這些弄清楚也非常有價值。我認為讓人們學這些東西，用來搭配他們的判斷型任務，這會造就更多 AI 原生的個人。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3673s" target="_blank" rel="noopener noreferrer">61:13</a> 我們也許再問兩個問題。不客氣。</p>
+<h2 id="sec-13">章節 13：問答：人類會不再寫程式嗎？（61:16）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3680s" target="_blank" rel="noopener noreferrer">61:20</a> 嗨，我還有一個關於 coding agent 的問題。我知道最近聽到很多關於程式碼出貨時完全沒有人工介入的討論。同時，現在你遇到 bug 時，第一件事是搜尋，然後讀 Gemini 的摘要。甚至沒人會再點進 Stack Overflow 了，或者說我覺得，我不知道大家是不是還會在上面發文。所以我覺得同時有這樣一個過程：AI 在掌控知識，告訴我們什麼對、什麼錯，以及怎麼解決。而且它們也在大量生產需要被審查和解決的東西。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3713s" target="_blank" rel="noopener noreferrer">61:53</a> 你覺得這有風險嗎？而且我想，單純作為 CS 學生，聽到很多公司和前沿實驗室都在轉向那種生產模式，你覺得這會成為未來寫程式碼的主流模式嗎？那我們該怎麼因應？對。我認為未來幾乎沒有人會手寫程式碼。也許還是該有少數人手寫，不過我想，但願——我知道現在你還是會審查程式碼，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3746s" target="_blank" rel="noopener noreferrer">62:26</a> 但我認為由人審查程式碼的比例會隨時間下降，而且我認為這是好事。你知道，也許就像今天我其實不太擔心我的編譯器怎麼把 C++ 編譯成組合語言。順帶一提，如果你真的去看產生出來的組合語言，大概沒有你希望的那麼好，對吧？事實上，編譯器可以最佳化迴圈，很多事情做得比我好。所以現在在產生組合語言程式碼上，編譯器會遠遠勝過我。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3778s" target="_blank" rel="noopener noreferrer">62:58</a> 但如果你看編譯器把某一段特定的 C++ 編成某一段特定的組合語言，會有真正的專家能做得比編譯器好很多。所以我認為同樣地，今天人類專家大概可以寫出比 LLM 更好的程式碼。但話說回來，另一面是——我知道我這樣講兩邊都不靠，對吧？就像我不在左邊也不在右邊，算是中間派。但話說回來，如果你真的去看大公司裡很多人寫的程式碼，坦白講，其實沒那麼好，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3813s" target="_blank" rel="noopener noreferrer">63:33</a> 所以這就是為什麼我認為 AI 寫的程式碼會越來越被接受。而且因為很多程式碼最終是以正確性和使用者測試為基礎，所以有一個回饋迴路。而且我認為有些資料會回到前沿實驗室。他們會拿來訓練，改進系統。我希望其中很多也會流向開放權重模型，讓知識能廣泛共享。但因為寫程式確實有一些正確性訊號、bug 訊號或產品決策訊號，我認為這不只是模型反覆用自己的輸出來訓練。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3847s" target="_blank" rel="noopener noreferrer">64:07</a> 有這種額外的訊號讓它立足於現實，並推動它前進。所以我其實對我們在這方面的進展相當樂觀。喔，但話說回來，了解 CS 基礎會讓你更會引導 coding agent，因為這樣你就知道需要做哪些取捨，以及更廣的上下文是什麼。事實證明，很多事情跟決策有關。如果你在做產品，可能一年前你跟客戶聊過，談到某個產品功能，他們臉上露出一個古怪的表情，那就告訴你程式碼裡該做或不該做這件事，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3880s" target="_blank" rel="noopener noreferrer">64:40</a> 所以人類能接觸到廣得令人眼花撩亂的上下文。而且不知怎麼的，我們有時驚人地能從 6 個月前找出對的那一塊上下文，在此刻做出對的決定。我知道 LLM 的大海撈針這類研究正在進步，但在這類事情上，看起來人類在相當長一段時間內都會有上下文優勢和判斷優勢。我只想簡短說一點評論。我認為這個問題背後更廣的、更偏社會層面的議題是，其實很多這類社群不只是在解決問題、問問題。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3920s" target="_blank" rel="noopener noreferrer">65:20</a> 如果想想 Wikipedia，它其實是一個生產型社群，很多編輯者、人類編輯者一起合作驗證內容、更新內容。現在那裡湧入大量 AI 生成的內容，確實在破壞那些漂亮的文章是怎麼產生的。而且我認為 Stack Overflow 也是如此。還有其他類型的平台也是。我認為長期來看，這不只是那裡活動量的減少，在某種程度上也是人類共享社群、線上社群的減少。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3955s" target="_blank" rel="noopener noreferrer">65:55</a> 我懂了。對，其實，跟這相關，我想給大家一個小建議。我在很多團隊都看到一件事，就是團隊成員把 AI 生成的成果交給我或交給團隊。常常發生的是，有人用 LLM 寫了一段文字，他們自己看起來很棒。但他們交上來，我讀了之後心想，這顯然是 AI 生成的。思路不清楚。有時我會複製貼到 Pangram 之類的工具，它就說，對，100% AI 生成。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3987s" target="_blank" rel="noopener noreferrer">66:27</a> 而我真的不覺得有什麼了不起，對吧？我會給他們很具批判性的——客氣但具批判性的——回饋。我看到的一點是，不同的人對 AI 生成的輸出，敏感程度不一樣。所以如果你要交 AI 生成的輸出，要小心，不是只看它對你來說好不好，而是看對細微差異更敏感的人，可能一看就說，不，這不是好成果，而且認出這是 AI 生成的。所以這是要記在心裡的一點，因為我看過不少人交出他們自認很棒的成果，</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4024s" target="_blank" rel="noopener noreferrer">67:04</a> 然後比較有經驗的人一看就說，不，這顯然是你沒好好做功課。所以我不是在說……再說一次，要用 AI，但我認為思路的清晰，常常正是 AI 生成的成果所缺少的。喔，有一件事，我們大概都看過，對吧？在我是專家的主題上，我問 AI，會覺得，糟透了。我絕不會做那種決定。但在我一無所知的主題上，我問 AI，聽起來就很棒，對吧？我想我們都有過這種經驗。對我來說，這顯示出，我認為在許多領域的許多判斷型任務上，AI 比大家想的差很多，而且這種情形非常普遍。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4064s" target="_blank" rel="noopener noreferrer">67:44</a> 好，也許是最後一個問題。好，最後一個問題。請說。</p>
+<h2 id="sec-14">章節 14：問答：教育裡的 AI（67:47）</h2>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4071s" target="_blank" rel="noopener noreferrer">67:51</a> 謝謝 Andrew 的演講。我叫 Fred，是兩個孩子的爸爸。所以我很好奇，對於你做過的教育相關計畫，你看到什麼有效、什麼沒效？另外，你在做 LearnVector 時，抱持著什麼樣的非共識想法？好，我想想看。我的兒子和女兒分別是 5 歲和 7 歲。因為他們還很小，使用 AI 的情況很有限。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4103s" target="_blank" rel="noopener noreferrer">68:23</a> 但我其實一直在試著讓我女兒學打字，因為我認為——我知道 ASR 很棒，但它就是沒那麼精確。其實我從未公開分享過這件事，但我空閒時的一個趣味專案是個小專案。事實上網路上有很多免費的學打字 App，但我女兒覺得它們又乾又無聊。我沒辦法讓她去練。但她很喜歡貓。所以我最後做了一個叫 Typimals 的 App。我從沒公開跟人說過這件事，所以你們可以去 typimals.com 看看。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4137s" target="_blank" rel="noopener noreferrer">68:57</a> 我以為——這會被放到 YouTube 上。喔好，沒關係。大家可以試試看。大家可以試試看。沒關係的。沒關係的。不過因為我女兒是被貓咪驅動的，我發現如果讓她解鎖新的貓咪服裝，她就會大量練習打字。就在上個週末，我女兒通過了遊戲的第 25 關，拿到一張證書，是我印出來給她的，證明她完成了 Typimals 遊戲。但我會這樣做，是因為我有一些朋友，孩子年紀差不多或稍微大一點，已經在用 AI 去 vibe code 網站了。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4170s" target="_blank" rel="noopener noreferrer">69:30</a> 所以我希望教我女兒打字，會讓我之後開始教她負責任地使用 AI 時，路好走一點。我不知道。對，抱歉，這只是個隨興講的故事。但也許，我認為年輕人在未來成長的過程中，不會有接觸不到 AI 的情況。所以想讓他們不用 AI 的努力，似乎是錯誤的方向。我知道有些州通過了類似針對 AI 的暫停禁令。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4203s" target="_blank" rel="noopener noreferrer">70:03</a> 我認為那是個非常粗糙的手段，不過，不可否認，是為了處理一個真實的問題，也就是 AI 聊天機器人對學習很糟，我們需要想出更好的東西。在 LearnVector，我對團隊正在做的事感到興奮，就是開發不是一對多、而是一對一的新學習體驗，在那裡我們可以讓 AI 從你所在的程度出發，耐心地陪著你，直到你真正掌握這個概念。關於這個，我在幾週或幾個月內會有更多可以分享。</p>
+<p><a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4238s" target="_blank" rel="noopener noreferrer">70:38</a> 好的。我想今天就到這裡。我們再次謝謝 Andrew 抽空前來。謝謝。［掌聲］</p>
+</article></main>
+<footer>
+<p>本頁為非官方翻譯，由 AI 模型翻譯與審查，未經人工逐句校對；英文底稿是 YouTube 機器字幕，經 AI 依音訊校對，不等於人工對照原音。影片版權屬原權利人。另見：<a href="index.html">深度導讀</a>、<a href="player.html">字幕同步播放器</a>。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button><img src="" alt=""></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img'), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+</body>
+</html>

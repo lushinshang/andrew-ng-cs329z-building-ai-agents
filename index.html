@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>先做粗糙版，再看它壞在哪：Andrew Ng 在 Stanford 的一堂 agent 課</title>
+<meta name="description" content="Stanford CS329Z 第 8 週，Andrew Ng 與授課教師 Diyi Yang 對談，教學生怎麼做 AI agent：先做粗糙版再收緊、用錯誤分析找方向、不逐行審程式時靠什麼把關，還有他為什麼說照一般用法的聊天機器人不利學習。兩人在幾件事上看法不同，本文把兩邊的理由都寫出來。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="先做粗糙版，再看它壞在哪：Andrew Ng 在 Stanford 的一堂 agent 課">
+<meta property="og:description" content="Stanford CS329Z 第 8 週，Andrew Ng 與授課教師 Diyi Yang 對談，教學生怎麼做 AI agent：先做粗糙版再收緊、用錯誤分析找方向、不逐行審程式時靠什麼把關，還有他為什麼說照一般用法的聊天機器人不利學習。兩人在幾件事上看法不同，本文把兩邊的理由都寫出來。">
+<meta property="og:image" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/images/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="抽象封面示意圖：散亂的淡色方塊逐漸排整齊，最後被大框圈起，框外一個小人形站著看。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="先做粗糙版，再看它壞在哪：Andrew Ng 在 Stanford 的一堂 agent 課">
+<meta name="twitter:description" content="Stanford CS329Z 第 8 週，Andrew Ng 與授課教師 Diyi Yang 對談，教學生怎麼做 AI agent：先做粗糙版再收緊、用錯誤分析找方向、不逐行審程式時靠什麼把關，還有他為什麼說照一般用法的聊天機器人不利學習。兩人在幾件事上看法不同，本文把兩邊的理由都寫出來。">
+<meta name="twitter:image" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/images/og-hero.jpg">
+<meta property="og:url" content="https://lushinshang.github.io/andrew-ng-cs329z-building-ai-agents/">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+<style data-theme>
+/* theme: custom */
+:root{--bg:#f9f7f4;--surface:#fffdf9;--ink:#1a1a1a;--muted:#5f5b54;--line:#e4dfd6;--accent:#2f5d8a;--accent-ink:#274d73;--note:#f0ebe1;--code:#ece6d8;--link:#1f5f99;--card:#fff6e8;--card-line:#e8c99a;--shadow:0 6px 24px rgba(40,30,10,.08);--th-signal:var(--accent);--th-on-accent:#ffffff;--th-h1-size:clamp(1.8rem,1.15rem + 2.6vw,3rem);--th-h1-weight:800;--th-h1-spacing:-0.01em;--th-h1-line:1.25;}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1a18;--surface:#26241f;--ink:#ece8de;--muted:#aaa497;--line:#3a3730;--accent:#8ab4e0;--accent-ink:#a9c9ec;--note:#2f2c25;--code:#33302a;--link:#8fbde8;--card:#2d2820;--card-line:#5b4a30;--shadow:0 6px 24px rgba(0,0,0,.35);--th-signal:var(--accent);--th-on-accent:#111111;}}
+.skip{color:var(--th-on-accent)}
+h1{word-break:keep-all;overflow-wrap:anywhere;font-size:var(--th-h1-size);font-weight:var(--th-h1-weight);letter-spacing:var(--th-h1-spacing);line-height:var(--th-h1-line);}
+</style>
+<style data-polish>
+/* 摘要卡片內的圖不要超出卡片（預設 section-figure 會放寬到 860px 並以 transform 置中） */
+.summary-card figure.section-figure{margin:18px 0 6px;transform:none;width:100%}
+
+/* ===== 沿用前一篇導讀經版面審查後的樣式，依本篇調整（只管外觀與互動，不改內容） ===== */
+
+/* 色彩：強調色取自示意圖的磚紅（theme tokens） */
+:root{color-scheme:light dark;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* 開場與標題階層 */
+body{font-variant-numeric:tabular-nums;line-break:strict}
+header.hero{padding:clamp(40px,7vw,84px) 0 12px}
+.eyebrow{letter-spacing:.18em;font-size:12.5px;margin-bottom:14px}
+p.lede{text-wrap:balance}
+.byline{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.nowrap-date{white-space:nowrap}
+article{counter-reset:sec}
+article h2{counter-increment:sec}
+article h2::before{content:counter(sec,decimal-leading-zero);display:block;font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent-ink);margin-bottom:8px}
+@media (max-width:640px){h1,h2{text-wrap:pretty}}
+
+/* 製作聲明：保留在原位，視覺降為註記，把強調樣式留給正文的重點引言 */
+article > aside.note:first-of-type{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+article > aside.note:first-of-type p{margin:0}
+article > aside.note:first-of-type + p{font-size:14.5px;color:var(--muted);padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+
+/* 連結與時間戳 */
+article a{text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent);transition:text-decoration-color .18s ease,background-color .18s ease}
+article a:hover{text-decoration-color:var(--link)}
+a.ts-pill{display:inline;padding:1px 7px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--link) 11%,transparent);font:600 .8em/1.6 var(--mono);text-decoration:none;white-space:nowrap}
+a.ts-pill:hover{background:color-mix(in srgb,var(--link) 22%,transparent)}
+ul.sources li{margin:.6em 0}
+
+/* 圖：細框、封面與內文圖同寬、放大提示、滑過微浮起 */
+figure img{border:1px solid color-mix(in srgb,var(--line) 85%,transparent);transition:translate .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
+@media (min-width:920px){
+  figure.hero-figure{max-width:none;width:min(860px,calc(100vw - 48px));margin-left:calc((100% - min(860px,100vw - 48px)) / 2)}
+}
+figure picture{display:block;position:relative}
+@media (hover:hover){
+  figure img:hover{translate:0 -2px;box-shadow:0 12px 32px rgba(40,30,10,.14)}
+  figure picture::after{content:"放大 ⤢";position:absolute;right:12px;top:12px;padding:3px 10px;border-radius:999px;font-size:12px;line-height:1.5;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  figure:hover picture::after,figure:focus-within picture::after{opacity:.92}
+}
+@media (hover:none){figure figcaption::after{content:"（點圖可放大）";white-space:nowrap}}
+html.js-reveal figure.section-figure:not(.is-in){opacity:0;translate:0 14px}
+html.js-reveal figure.section-figure{transition:opacity .6s ease,translate .6s cubic-bezier(.22,1,.36,1)}
+
+/* 深色模式：示意圖原本是整塊米白，改為反相後轉回色相，保留磚紅、藍、赭黃 */
+@media (prefers-color-scheme: dark){
+  figure img[src$=".svg"],.lightbox img[src$=".svg"]{filter:invert(.9) hue-rotate(180deg) saturate(1.15);background:#e6e2da;box-shadow:none;border-color:transparent}
+  figure img[src$=".png"],figure img[src$=".webp"],.lightbox img[src$=".png"],.lightbox img[src$=".webp"]{filter:brightness(.86) contrast(1.04)}
+  figure img:hover{box-shadow:none}
+}
+
+/* 摘要卡片：拉開內距，內層不再疊陰影；修正手機版卡片標題多出的頂線 */
+section.summary-card{padding:20px 24px 22px;border-radius:16px;box-shadow:none}
+section.summary-card h2{border-top:0;padding-top:0;margin-top:0}
+section.summary-card .table-scroll{border-radius:10px;border-color:color-mix(in srgb,var(--card-line) 70%,transparent)}
+section.summary-card figure img{box-shadow:none;border-radius:10px;border-color:color-mix(in srgb,var(--card-line) 65%,transparent)}
+@media (max-width:640px){section.summary-card{padding:16px}}
+
+/* 表格第一欄要有層級（模板的 .k 樣式沒有對到這頁的 class） */
+.table-scroll td:first-child{font-weight:700;color:var(--accent-ink)}
+@media (max-width:640px){
+  .table-scroll td:first-child{font-size:16px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
+  .table-scroll td:first-child::before{display:none}
+  .table-scroll td + td{padding:3px 0}
+}
+
+/* 導覽：閱讀進度、目前章節、手機邊緣淡出與觸控高度、寬螢幕改左側目錄 */
+nav.toc::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:var(--read-progress,0%);background:var(--accent);pointer-events:none}
+nav.toc a{transition:background-color .18s ease,color .18s ease}
+nav.toc a[aria-current="location"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink);font-weight:700}
+@media (max-width:899px){
+  nav.toc ul{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 40px),transparent 100%);padding-right:36px;min-height:56px}
+  nav.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px}
+}
+@media (min-width:900px) and (max-width:1339px){nav.toc ul{justify-content:center}}
+@media (min-width:1340px){
+  nav.toc{position:fixed;top:104px;left:28px;width:176px;background:transparent;backdrop-filter:none;border-bottom:0}
+  nav.toc::after{position:fixed;top:0;left:0;bottom:auto;height:3px}
+  nav.toc ul{flex-direction:column;align-items:stretch;gap:2px;padding:0 0 0 12px;border-left:1px solid var(--line);overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 128px);min-height:0;white-space:normal;scrollbar-width:thin}
+  nav.toc a{display:block;padding:6px 10px;border-radius:6px;font-size:13.5px;min-height:32px}
+  h2{scroll-margin-top:28px}
+}
+
+/* 放大檢視：淡入、圖說、前後張 */
+.lightbox{display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:rgba(16,15,13,.92);transition:opacity .22s ease,visibility 0s linear .22s}
+.lightbox.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease,visibility 0s}
+.lightbox{padding-top:68px}
+.lightbox img{max-height:min(76vh,calc(100vh - 200px));scale:.97;transition:scale .26s cubic-bezier(.22,1,.36,1)}
+.lightbox.is-open img{scale:1}
+.lightbox-cap{max-width:720px;margin:0;color:#e5e0d5;font-size:14px;line-height:1.55;text-align:center}
+.lightbox-nav{display:flex;align-items:center;gap:14px;color:#c7c1b5;font:13px/1 var(--mono)}
+.lightbox .lightbox-nav button{position:static;min-width:44px;min-height:44px;padding:0 14px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.24);font-size:14px}
+.lightbox .lightbox-nav button:hover{background:rgba(255,255,255,.26)}
+
+/* 「可以馬上試的事」：可勾選的清單，記錄只存在讀者自己的瀏覽器 */
+ol.action-list{list-style:none;padding-left:0}
+ol.action-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:10px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;transition:border-color .2s ease,opacity .2s ease}
+ol.action-list li.is-done{color:var(--muted);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+ol.action-list input[type="checkbox"]{width:22px;height:22px;margin:3px 0 0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+ol.action-list label{cursor:pointer;flex:1 1 auto;min-width:0}
+p.action-status{margin:-2px 0 1.4em;font-size:13.5px;color:var(--muted)}
+
+/* 浮動工具列：往回捲時才出現，避免遮住正在讀的內文 */
+.float-dock{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;gap:4px;align-items:center;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--shadow);opacity:0;visibility:hidden;translate:0 10px;transition:opacity .2s ease,visibility .2s ease,translate .2s ease}
+.float-dock.is-shown{opacity:1;visibility:visible;translate:0 0}
+.float-dock a,.float-dock button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer;transition:background-color .18s ease}
+.float-dock a:hover,.float-dock button:hover{background:var(--note)}
+@media (max-width:640px){.float-dock{right:12px;bottom:12px}.float-dock a{padding:0 10px;font-size:13px}}
+
+/* 頁尾收束 */
+footer{margin-top:72px;padding:20px 0 0;border-top:2px solid var(--accent)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="先看重點">重點</a></li><li><a href="#sec-2" title="講者是誰，為什麼聽他談這件事">講者</a></li><li><a href="#sec-3" title="先做粗糙版本，看它壞在哪，再一步步收緊">先做再收緊</a></li><li><a href="#sec-4" title="先自動化人會做的事，比較好除錯">好除錯</a></li><li><a href="#sec-5" title="可驗證的任務進步快，判斷型任務慢">判斷</a></li><li><a href="#sec-6" title="聊天機器人照一般用法不利學習，但可以為學習而設計">學習</a></li><li><a href="#sec-7" title="不逐行審程式時，靠什麼把關">把關</a></li><li><a href="#sec-8" title="懂基礎的人，才知道有哪些取捨">基礎</a></li><li><a href="#sec-9" title="知識擴散得快，導入很慢">導入</a></li><li><a href="#sec-10" title="另外兩個提問：學術界的資源、開放權重模型">提問</a></li><li><a href="#sec-11" title="講者說法與公開紀錄的落差">落差</a></li><li><a href="#sec-12" title="讀這場談話要記得的限制">限制</a></li><li><a href="#sec-13" title="留給讀者想的題目">題目</a></li><li><a href="#sec-14" title="可以馬上做的事">行動</a></li><li><a href="#sec-15" title="製作說明：這篇導讀由 AI 模型完成">製作說明</a></li><li><a href="#sec-16" title="來源清單">來源</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">深度導讀</p>
+<h1>先做粗糙版，再看它壞在哪：Andrew Ng 在 Stanford 的一堂 agent 課</h1>
+<p class="lede">Stanford CS329Z（Engineering AI Agents）2026 年秋季第 8 週：授課教師 Diyi Yang 與 Andrew Ng 對談，2026-11-09 錄影，1:10:50</p>
+<p class="byline">整理：2026-11-28　資料截至 2026-11-28</p>
+</header>
+<main id="main"><article>
+<figure class="hero-figure"><picture><source media="(max-width: 640px)" srcset="images/hero-zh-mobile.svg"><img src="images/hero-zh.svg" alt="抽象封面圖：散亂的淡色方塊逐漸排整齊，最後被大框圈起，框外一個小人形站著看。" width="960" height="540" loading="eager" style="--ar-d:960/540;--ar-m:540/720" tabindex="0" role="button" aria-label="放大圖片：抽象封面圖：散亂的淡色方塊逐漸排整齊，最後被大框圈起，框外一個小人形站著看。"></picture><figcaption>本文製作的抽象示意圖，不是影片畫面；方塊與人形只是象徵，不代表講者的主張。</figcaption></figure>
+<aside class="note"><p>本導讀的分析與撰稿由 AI 模型完成，不是人類分析，也沒有經過人工逐句校稿，見〈製作說明〉。</p></aside>
+<p>Stanford 2026 年秋季有一門 CS329Z（Engineering AI Agents），教學生怎麼做 AI agent，也就是能自己排步驟、呼叫工具，把一件事做完的 AI 程式。11 月 9 日第 8 週這一堂請來 Andrew Ng，由授課教師 Diyi Yang 上台和他對談（<a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">課程網站</a>）。前 47 分鐘是兩人談話，後面二十多分鐘開放現場與線上提問。</p>
+<p>這堂課談的多半是實作。Ng 長年帶團隊做 AI 系統，他在課上講自己怎麼開工：先拼出粗糙的版本，看它壞在哪，再慢慢補上測試。他也談了兩件很多人遲早會碰到的事：AI 寫的程式要不要逐行看，拿聊天機器人學東西划不划算。Yang 在其中幾件事上不同意他。他有五處說法和公開紀錄有出入，或只講了一半，集中放在後面一節。</p>
+<p>引言的英文來自 YouTube 機器字幕，經 AI 聽音校對；中文是 AI 翻譯，兩者都沒有人工逐句校對。直接引言附影片時間戳，可以點開對照原音。全文中譯見<a href="translation-zh.html">全文譯本</a>，中英對照可用<a href="player.html">字幕同步播放器</a>。</p>
+<section class="summary-card" aria-labelledby="sec-1">
+<h2 id="sec-1">先看重點</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table><thead><tr><th scope="col">這堂課的觀念</th><th scope="col">重點</th></tr></thead><tbody><tr><td class="k" data-label="這堂課的觀念">先粗糙、再收緊</td><td data-label="重點">新專案先做粗糙版看它壞在哪，接近上線才建固定的考題和測試</td></tr><tr><td class="k" data-label="這堂課的觀念">錯誤分析</td><td data-label="重點">把做錯的例子分類，先修最多的那類；Ng 說到了某個階段之後，強弱團隊差最多的就是這個</td></tr><tr><td data-label="這堂課的觀念">有標準答案的事，和要判斷的事</td><td data-label="重點">AI 在有客觀對錯的任務上進步快，在要靠判斷的任務上慢得多</td></tr><tr><td class="k" data-label="這堂課的觀念">聊天機器人與學習</td><td data-label="重點">照多數人的用法不利學習；他自己也在做為學習設計的產品</td></tr><tr><td class="k" data-label="這堂課的觀念">不逐行審程式</td><td data-label="重點">他靠隔離環境、測試和經驗把關，程式少、風險高就找人審；Yang 認為短期內還要審</td></tr><tr><td class="k" data-label="這堂課的觀念">導入很慢</td><td data-label="重點">技術知識擴散得快，產業真的用起來他估計要十年左右</td></tr></tbody></table></div>
+</section>
+<h2 id="sec-2">講者是誰，為什麼聽他談這件事</h2>
+<p>Andrew Ng（吳恩達）是 Stanford 兼任教授、Coursera 共同創辦人，也創辦 DeepLearning.AI、管理 AI Fund 等投資與新創公司（<a href="https://www.andrewng.org/about" target="_blank" rel="noopener noreferrer">本人網站</a>）；課程頁介紹他是 Google Brain 的創始負責人。他說他有很多團隊在做 agentic workflow，也就是讓 AI 分好幾步、自己呼叫工具，把事情做完（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=66s" target="_blank" rel="noopener noreferrer">01:06</a>）。</p>
+<p>主持人 Diyi Yang 是 Stanford 電腦科學系助理教授，這門課的三位授課教師之一（<a href="https://profiles.stanford.edu/198729" target="_blank" rel="noopener noreferrer">個人頁</a>）。她除了提問，也會說出自己的立場。</p>
+<h2 id="sec-3">先做粗糙版本，看它壞在哪，再一步步收緊</h2>
+<p>Yang 開場問他對 agent 的看法最近有沒有改變。Ng 說他不確定看法有沒有大變；他看自己的團隊，做得好和做不好的，差別「似乎仍然是能不能回到一套有紀律的錯誤分析與 eval 流程」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=83s" target="_blank" rel="noopener noreferrer">01:23</a>）。錯誤分析，就是把 agent 做錯的例子一筆一筆拿出來看、分類，找出哪一類錯最多，先修那一類；eval（評測）是一套固定的考題，用來量 agent 改了之後有沒有變好。他也加了前提：<strong>專案走到某個階段之後，這是強弱團隊差最多的地方</strong>（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=138s" target="_blank" rel="noopener noreferrer">02:18</a>）。幾位資深的 AI 人各自看同一個專案，給的建議常常高度相關，所以他相信這有章法可循。</p>
+<p>接著他談一件更不容易學的事：同一個專案，在不同階段做法很不一樣。早期該做快速粗糙的原型；後期要建黃金測試集（一組答案確定、每次都拿來考的標準題）、嚴謹的 eval，以及 CI 迴歸測試（每次改程式都自動重跑，確認舊功能沒壞）。他說，最好的做法是從前一種一路慢慢變成後一種（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=196s" target="_blank" rel="noopener noreferrer">03:16</a>）。</p>
+<p>他舉了兩種常見的卡法。一種是只會快速粗糙的做法：打開 Codex、Claude Code 這類 coding agent，一直下提示詞。他舉例，這樣常常很快就做到八成準確；之後再調提示詞、加減工具，成績只在好一點、壞一點之間來回，撞到天花板，上不了正式環境（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=226s" target="_blank" rel="noopener noreferrer">03:46</a>）。另一種剛好相反。他說他認識一些人，通常是只在大公司待過、也許只懂過度嚴謹流程的人，做不來粗糙的試法。</p>
+<aside class="note"><p>重點：Ng 說，做好這件事最難的事情之一，是兩端都會，還知道怎麼慢慢從一端換到另一端（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=280s" target="_blank" rel="noopener noreferrer">04:40</a>）。</p></aside>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-two-ends-zh-mobile.svg"><img src="images/fig-two-ends-zh.svg" alt="示意圖：左端快速粗糙，右端嚴謹，箭頭表示隨專案階段往右移；下方是只會其中一端的兩種卡住的團隊。" width="960" height="540" loading="lazy" style="--ar-d:960/540;--ar-m:540/900" tabindex="0" role="button" aria-label="放大圖片：示意圖：左端快速粗糙，右端嚴謹，箭頭表示隨專案階段往右移；下方是只會其中一端的兩種卡住的團隊。"></picture><figcaption>本文依 Ng 在 03:05–04:51 的說法整理的示意圖，不是影片畫面；他沒有給兩種做法切換的時間點，圖上不畫刻度。</figcaption></figure>
+<p>Yang 問，agent 會卡在哪裡，課程該教學生把力氣放在哪。Ng 的答案從 AI 系統的行為難預測講起：傳統軟體大致照規格寫就能預測行為，AI 系統是用大量資料訓練出來的，「你永遠無法事先確切知道它們會做什麼」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=376s" target="_blank" rel="noopener noreferrer">06:16</a>）。所以有時該做的，就是坐下來給 LLM 下提示詞，隨手拼一個粗糙的 harness（包在模型外面、給它工具和規則的那層程式），「然後看它在哪裡失敗」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=412s" target="_blank" rel="noopener noreferrer">06:52</a>）。</p>
+<p>他說，自己做一個 coding agent，可能壞在好幾個地方：記憶壓縮、不照指令、工具不夠好、猜不到使用者要什麼、太吃資源，或是 token（模型計費的用量單位）燒得太快。沒做過，很難知道是哪一個。所以與其先花三個月做更好的工具，也許該先給它一組簡單的工具和一個 bash shell（讓它直接下指令的終端機），放在沙箱和護欄裡跑，看什麼有效（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=465s" target="_blank" rel="noopener noreferrer">07:45</a>）。沙箱是把程式關在隔離環境、碰不到外面，護欄是限制它能做什麼的規則。他說沙箱和監控都要做好，不然 agent 失控，可能把正式環境的資料刪了。他上個週末就碰過一次：某個公開 API 實際的限流門檻（一段時間內最多能呼叫幾次），遠低於網站上寫的。「所以我發現很多這類事情，你得靠實際去試才會發現」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=529s" target="_blank" rel="noopener noreferrer">08:49</a>）。</p>
+<h2 id="sec-4">先自動化人會做的事，比較好除錯</h2>
+<p>Ng 的建議是先挑人本來就會做的事。<strong>他說自動化人能做的事，比替連人都做不到的事建流程容易得多</strong>，因為錯誤分析的過程「感覺更有系統」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=740s" target="_blank" rel="noopener noreferrer">12:20</a>）。例子很日常：下載發票、把 PDF 轉成 Markdown、讓 LLM 處理標記，再轉到對的地方。人知道每一步怎樣才對，agent 走錯時，就能找出它在哪一步偏離了人會做的。換成要 agent 證明沒人證明過的數學定理，就沒有這種參考可用；他說這也許就是比較難除錯的原因。</p>
+<h3>課堂上的兩種看法：agent 比過去的機器學習更難預料嗎</h3>
+<p>Yang 在這之前先說了一個感覺：過去的機器學習是很優雅的過程，問題明確，知道怎麼寫成目標，也有一整套解法去逼近（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=553s" target="_blank" rel="noopener noreferrer">09:13</a>）；現在做 agent 卻像黑箱，元件一大堆，沒有乾淨的配方。</p>
+<p>Ng 很意外她覺得機器學習優雅。他說理論也許優雅，實際做系統卻多半是跑跑看、做錯誤分析、調特徵、找更多資料。他記得十幾二十年前深度學習被批評「這全都是經驗堆出來的一團亂」，然後補一句「而且他們說得沒錯」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=682s" target="_blank" rel="noopener noreferrer">11:22</a>）。</p>
+<p>Yang 補充，她說的優雅是方向可以預期，改了目標大致知道往哪走；agent 的行為就難預期得多。Ng 同意「這倒是真的」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=719s" target="_blank" rel="noopener noreferrer">11:59</a>），<strong>也同意這種不確定性比監督式學習大得多</strong>。他接著提出的辦法，就是前面說的先挑人會做的事，也許能管住這種不確定性。</p>
+<h2 id="sec-5">可驗證的任務進步快，判斷型任務慢</h2>
+<p>Yang 問：AI 越來越強，人還有什麼優勢？Ng 說焦慮是真的，剛畢業的人找工作很辛苦；但他也認為，有一大批任務，人做得比 LLM 和 agent 好得多，「而且在很長一段時間內都會是如此」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=951s" target="_blank" rel="noopener noreferrer">15:51</a>）。</p>
+<p>他把 AI 的能力形容成鋸齒狀，強弱不均。<strong>他認為可驗證的任務和判斷型任務之間的落差，「比大多數人意識到的更大」</strong>（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=994s" target="_blank" rel="noopener noreferrer">16:34</a>）。可驗證的任務有客觀的對錯，像寫程式、證明數學定理，常常能自動打分數。判斷型任務沒有唯一正解，例如系統架構怎麼選、產品功能先做哪個、先賣到哪個國家、現在要不要聘業務副總，只有比較好和比較差的答案。</p>
+<p>差別出在訓練方式。可驗證的任務可以蓋一個 RL gym（強化學習的訓練場，讓 AI 在模擬環境裡反覆練習、每次自動評分），讓 AI 試幾百萬次。判斷型任務就得花大錢請專家標資料，評分規則又不太對，模型會鑽空子。他說判斷型任務確實可以進步，只是過程「慢得多、痛苦得多」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1134s" target="_blank" rel="noopener noreferrer">18:54</a>）。</p>
+<p>他也說，基準測試大多只測可驗證的任務。另一件事是人性：每當 AI 有突破，從 Watson 到 AlphaGo，人就會過度類推，以為它在別的事上也一樣厲害。他認為現在也有很多人在過度類推，「對判斷型任務的進展過度樂觀」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1215s" target="_blank" rel="noopener noreferrer">20:15</a>）。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-verifiable-judgment-zh-mobile.svg"><img src="images/fig-verifiable-judgment-zh.svg" alt="兩欄對照示意圖：可驗證的任務與判斷型任務，各列 Ng 舉的例子和進步快慢的原因。" width="960" height="540" loading="lazy" style="--ar-d:960/540;--ar-m:540/880" tabindex="0" role="button" aria-label="放大圖片：兩欄對照示意圖：可驗證的任務與判斷型任務，各列 Ng 舉的例子和進步快慢的原因。"></picture><figcaption>本文依 Ng 在 16:17–20:29 舉的例子整理的對照圖，不是影片畫面；欄位排法是本文的。</figcaption></figure>
+<p>判斷也靠脈絡，他舉的例子是一年前客戶聊到某個功能時露出的古怪表情。<strong>他說在自己專精的題目上問 AI，會覺得糟透了，在完全不懂的題目上問，聽起來卻很棒</strong>；在他看來，這顯示 AI 在許多判斷型任務上比大家想的差很多（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4046s" target="_blank" rel="noopener noreferrer">67:26</a>）。</p>
+<p>現場一位觀眾問：如果人都去做判斷的工作，不就是給 AI 更多正確答案，讓它更快取代人（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3487s" target="_blank" rel="noopener noreferrer">58:07</a>）？Ng 沒有正面回答餵答案那一半。他認為對許多人來說，最大的風險不是被 AI 取代，「因為坦白說，AI 就是沒那麼好用」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3527s" target="_blank" rel="noopener noreferrer">58:47</a>）；真正的風險是人先怕了，自己放棄。他說有個學寫作的高中生覺得 ChatGPT 寫得比她好太多，何必再試，這讓他難過。他認為年輕人該用 AI，也該認清 AI 不擅長哪些判斷型任務，把那些學好。</p>
+<h2 id="sec-6">聊天機器人照一般用法不利學習，但可以為學習而設計</h2>
+<p>Yang 把判斷力接到教育：判斷力要靠學習累積，現在有了 coding agent，作業幾個小時就做完了。她說今年稍早有一項研究追蹤學生，作業成績愈來愈高，考試平均分數卻大幅下降（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1310s" target="_blank" rel="noopener noreferrer">21:50</a>）。她沒有指名；有一篇 2026 年的工作論文追蹤中國中學生，結果類似，但無法確認是不是同一篇（<a href="https://scale.stanford.edu/ai/repository/generative-ai-learning-penalty-evidence-chinese-secondary-education" target="_blank" rel="noopener noreferrer">Stanford SCALE 資料庫</a>）。她問的是，怎麼讓學習保有「有生產力的摩擦」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1338s" target="_blank" rel="noopener noreferrer">22:18</a>）。</p>
+<p>Ng 接著說了一句他自己預告「聽起來可能有爭議」的話：「AI 聊天機器人對學習很糟」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1380s" target="_blank" rel="noopener noreferrer">23:00</a>）。這句要和他後面的話一起讀。</p>
+<p>他說，把思考外包給聊天機器人，也就是認知外包（cognitive offloading），「代表你學到和記住的東西少很多」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1399s" target="_blank" rel="noopener noreferrer">23:19</a>）。他提到一項 UPenn 的研究，說用聊天機器人的學生，閉卷數學成績低了 17%。他也相信成年的專業人士身上同樣很明顯，一年年累積下去損失會非常大；這是他的推論，那項研究沒有測成年人。</p>
+<p>原因在設計。<strong>聊天機器人是設計來幫你把工作做完的，那就拿來做這件事，「但它們從來不是設計來幫你學習的」</strong>（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1566s" target="_blank" rel="noopener noreferrer">26:06</a>）。他說理論上能從聊天機器人學，就像理論上能靠滑社群媒體學數學。</p>
+<aside class="note"><p>重點：Ng 說，絕大多數人用聊天機器人的絕大多數方式，都不利學習（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1610s" target="_blank" rel="noopener noreferrer">26:50</a>）。</p></aside>
+<p>這不代表他反對用 AI 學習。他提到 LearnVector，一個正在用 AI 做新一代學習體驗的團隊，要做的是「設計來幫你學習，而不只是設計來幫你把事情做完」的東西（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1622s" target="_blank" rel="noopener noreferrer">27:02</a>）。Coursera 在 2026 年 7 月宣布投資這家公司 1 億美元，並說它由 Ng 創辦並領導（<a href="https://blog.coursera.org/coursera-invests-in-learnvector-to-build-the-future-of-ai-native-learning/" target="_blank" rel="noopener noreferrer">Coursera 公告</a>）。</p>
+<p>最後一位提問的是家長，問的是教育。Ng 說女兒嫌一般的打字 App 無聊，但很喜歡貓，他就做了一個打字遊戲 <a href="https://typimals.com/" target="_blank" rel="noopener noreferrer">Typimals</a>，練習可以解鎖貓咪服裝。他也認為年輕人未來大概不會有碰不到 AI 的時候，想讓他們不用 AI，「似乎是錯誤的方向」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4192s" target="_blank" rel="noopener noreferrer">69:52</a>）。他說有些州通過了類似暫停使用 AI 的禁令，他覺得那是很粗糙的手段，不過確實在處理一個真問題：聊天機器人對學習很糟，需要想出更好的東西。</p>
+<h3>課堂上的兩種看法：有動機就夠嗎</h3>
+<p>Yang 說她有一個「大膽的看法」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3282s" target="_blank" rel="noopener noreferrer">54:42</a>）：今天只要有足夠的動力，學生或上班族都能用 AI 把自己帶到很高的專業程度。以前要修一整串課，現在可以坐下來問聊天機器人，請它換個說法解釋、做視覺化或動畫。她還說今年有幾個高中生用 AI 做出新演算法。</p>
+<p>Ng 沒那麼樂觀。他說從有網際網路，甚至從有書以來，有動力的人本來就能自己讀教科書、做實驗去學；AI 讓這件事「又容易了一步」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3409s" target="_blank" rel="noopener noreferrer">56:49</a>），但<strong>他覺得就算對有動力的人，仍然很困難</strong>（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3415s" target="_blank" rel="noopener noreferrer">56:55</a>）。他同意申請 Stanford 的高中生作品很驚人；他說也許問題在光有動力夠不夠，感覺還能多做些什麼來幫大家（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3459s" target="_blank" rel="noopener noreferrer">57:39</a>）。</p>
+<h2 id="sec-7">不逐行審程式時，靠什麼把關</h2>
+<p>Yang 問了她自己說很有爭議的問題：還該寫程式、審程式嗎（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1723s" target="_blank" rel="noopener noreferrer">28:43</a>）？Ng 答「其實我幾乎已經不再手寫程式了，而且我不懷念」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1736s" target="_blank" rel="noopener noreferrer">28:56</a>）。肉眼審程式他早就放棄了：AI 系統產生的程式碼太多，就算只審極小一部分，他都會變成很大的瓶頸（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1781s" target="_blank" rel="noopener noreferrer">29:41</a>）。Yang 追問，那怎麼知道它是對的、沒有留後門？</p>
+<p>他說他靠的是別的機制：嚴格的測試，有時加上統計上的保證，還有用程式碼強制執行的護欄和沙箱（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1825s" target="_blank" rel="noopener noreferrer">30:25</a>）。他週五晚上做 coding agent 實驗時，只給 agent 能在某個工作目錄裡運作的工具，碰不到目錄以外的檔案。就算他對 LLM 不做怪事「沒什麼信心」，也知道<strong>它做不了壞事，因為限制寫死在程式裡</strong>（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1891s" target="_blank" rel="noopener noreferrer">31:31</a>）。</p>
+<p>他能接受不逐行審，還有一個理由：<strong>人寫的程式也會錯</strong>。他反問，讓一位工程師寫一堆程式，你真能確定那些程式是對的嗎？他的團隊再怎麼盡力，還是推出過有 bug、上線就掛的東西；出了事就修，靠 CI/CD（自動測試、自動部署的流程）和修復機制，再加上很多防護來平衡（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1948s" target="_blank" rel="noopener noreferrer">32:28</a>）。他說也許因為推出過不少有 bug 的軟體，他用 coding agent 比一般人自在。</p>
+<p>還有經驗。這段是 Yang 宣布最後一題之後，他打岔補充的：他被 coding agent 燒過好幾次，幸好是在安全的環境裡，更多問題在上線前就抓到了（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2374s" target="_blank" rel="noopener noreferrer">39:34</a>）。看多了 agent 搞砸的方式，他說也許幫他們校準了最常見的失敗類型。例如叫一個 subagent（另開一個 AI 分頭處理的子任務）做資安審查，他大概知道能信到什麼程度，「雖然不是完全信任，但還是很有幫助」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2422s" target="_blank" rel="noopener noreferrer">40:22</a>）。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-review-layers-zh-mobile.svg"><img src="images/fig-review-layers-zh.svg" alt="分層示意圖：由內到外是沙箱與工具權限、測試與 CI/CD 修復、經驗；另有例外：程式少、風險高，找人審。" width="960" height="540" loading="lazy" style="--ar-d:960/540;--ar-m:540/900" tabindex="0" role="button" aria-label="放大圖片：分層示意圖：由內到外是沙箱與工具權限、測試與 CI/CD 修復、經驗；另有例外：程式少、風險高，找人審。"></picture><figcaption>本文依 Ng 在 30:25–41:32 的說法整理的示意圖，不是影片畫面；分層與順序是本文的畫法，Ng 沒有照層級講。「CI/CD 與修復機制」出自他談人寫的程式也會錯的那段，他沒有明說也用在 AI 寫的程式上；人也會錯本身是理由，不是防護，沒有畫成一層。Yang 的看法見正文。</figcaption></figure>
+<p>這不表示他主張什麼都不用審。他說，一枚由 AI 寫程式、沒人審過的太空火箭，他想他不會要；程式不多、風險又夠高時，不必教條式地說人不該看程式碼，「當然，去審查」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2466s" target="_blank" rel="noopener noreferrer">41:06</a>）。</p>
+<h3>課堂上的兩種看法：要不要人審程式</h3>
+<p>Yang 說她對 coding agent 的感受「絕對是相反的」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1977s" target="_blank" rel="noopener noreferrer">32:57</a>）。她認為這也許只是時間問題，總有一天會對 coding agent 的正確性有可靠的保證，但短期內還是要審（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1992s" target="_blank" rel="noopener noreferrer">33:12</a>）。她擔心，公司裡一個人用 coding agent 寫、另一個人用 coding agent 審，全部推進正式程式碼庫，超過某個門檻，整個程式碼庫可能會崩潰（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2026s" target="_blank" rel="noopener noreferrer">33:46</a>）。她說和人合作時，你大概知道對方多厲害、風險多高；coding agent 卻很難預料會出什麼錯。</p>
+<p>Yang 也記得課程前面分享過一個例子：有人讓 coding agent 做註冊網站，模型竟告訴一位使用者，他的密碼和另一位使用者一樣。她說，如果將來有形式化方法（用數學證明程式正確的方法）之類的保證，告訴她 99.8% 的情況下可以信任某類 AI 寫的程式，她就會比較放心跳過審查（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2128s" target="_blank" rel="noopener noreferrer">35:28</a>）；99.8% 是她假設的門檻。</p>
+<p>Ng 沒有給對應的數字。他先認了：coding agent 在他的正式專案上搞砸過很多次，資料被永久刪除過，為了測試加的後門也留在一個重要的正式網站上，成了安全缺口（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2140s" target="_blank" rel="noopener noreferrer">35:40</a>）。人類工程師和他自己也犯過很多錯。接著是一句自嘲：他不確定自己審別人的程式，會比 coding agent 好多少，「也許我只是不太會審查程式碼」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2218s" target="_blank" rel="noopener noreferrer">36:58</a>）。</p>
+<p><strong>Ng 自己舉的例外是程式不多、風險又高的情況；Yang 沒有針對這點表態，她的立場是短期內仍要審</strong>。</p>
+<p>課堂後段一位觀眾問，寫程式完全不用人介入會不會成為主流（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3725s" target="_blank" rel="noopener noreferrer">62:05</a>）。Ng 說他認為未來幾乎沒有人會手寫程式，也許仍有少數人該手寫；人審程式的比例會下降，「而且我認為這是好事」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3746s" target="_blank" rel="noopener noreferrer">62:26</a>）。但他也說，今天人類專家大概能寫出比 LLM 好的程式，並自承這樣講「兩邊都不靠」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3797s" target="_blank" rel="noopener noreferrer">63:17</a>）。</p>
+<h3>程式寫短一點，token 用少一點</h3>
+<p>Yang 從研究角度補充：人類專家為某類問題寫的修補程式（patch）很短，coding agent 做同樣的事，程式碼會長上好多倍（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2497s" target="_blank" rel="noopener noreferrer">41:37</a>）。她是論文〈Humans are Missing from AI Coding Agent Research〉的共同作者之一（<a href="https://arxiv.org/abs/2608.12355" target="_blank" rel="noopener noreferrer">arXiv 2608.12355</a>）；「好多倍」是她在課堂上的說法，本文沒有核對倍數。她想問的是，能不能讓 coding agent 用人容易監督、審查的方式寫程式，並把這當成最佳化的目標（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2540s" target="_blank" rel="noopener noreferrer">42:20</a>）。</p>
+<p>Ng 說他「同意你三分之二」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2547s" target="_blank" rel="noopener noreferrer">42:27</a>）。<strong>他也覺得 coding agent 不知為何就是會寫得很長，短而好解釋的程式不只方便人審，也方便 AI agent 審</strong>。Yang 補一句，也能省很多 token。Ng 接著說了一件他認為「很遺憾的事實」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2580s" target="_blank" rel="noopener noreferrer">43:00</a>）：不少 AI 公司有誘因讓大家用更多 token。他說「我想是 Satya 說過」，要用和模型供應商不同的 harness（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2592s" target="_blank" rel="noopener noreferrer">43:12</a>）；有時用某些 coding harness，token 消耗感覺比實際需要的高。</p>
+<h2 id="sec-8">懂基礎的人，才知道有哪些取捨</h2>
+<p>Ng 說，不理解就 vibe coding（只對 AI 下指令寫程式、自己不看也不懂程式碼）的人，比起懂權衡取捨、會設計系統架構的軟體工程師，會遇到更多安全缺口、荒謬的架構和資安問題（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2251s" target="_blank" rel="noopener noreferrer">37:31</a>）。在他的團隊裡，大家說 vibe coding，後面幾乎總會接上「理解」這個詞，也就是要懂了再這樣寫（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2264s" target="_blank" rel="noopener noreferrer">37:44</a>）。他覺得做快速粗糙的原型時還可以，在沙箱裡也許沒關係。</p>
+<p>他說，原因在於軟體工程很大一部分是取捨：安全、延遲、可維護性、成本。<strong>不懂基礎的人往往連有哪些取捨要做都不知道</strong>，下提示詞時，LLM 就會隨便挑一個設計點，常常不適合你的應用。懂基礎的人知道能做哪些取捨，會去提示、檢查並驗證那些架構決策（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2364s" target="_blank" rel="noopener noreferrer">39:24</a>）。</p>
+<h2 id="sec-9">知識擴散得快，導入很慢</h2>
+<p>一位助教代念了線上提問：AI 原生的工作方式（從一開始就把 AI 當成日常工具來安排工作）會怎麼擴散到一般勞動力？早期採用者和其他人會不會出現長期落差（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2999s" target="_blank" rel="noopener noreferrer">49:59</a>）？</p>
+<p>Ng 說知識落差確實存在，但技術幾乎總是這樣，落差會隨時間縮小；他認為知識落差大概被炒作得超出現實了（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3024s" target="_blank" rel="noopener noreferrer">50:24</a>）。他舉 Anthropic 的模型 Mythos 為例。大家都看過圍繞它的炒作，他說後來很多人都能用到，Anthropic 也發表文章，說 GLM 這款模型的資安能力雖然沒那麼好，也有 Mythos 相當可觀的一部分（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3044s" target="_blank" rel="noopener noreferrer">50:44</a>）。那篇文章寫的是，410 次嘗試中，GLM-5.3 有 50 次從頭到尾寫出可用的攻擊程式，Mythos Preview 是 56 次，和他的描述相近（<a href="https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities" target="_blank" rel="noopener noreferrer">Anthropic 文章</a>）。他的評價是，等其他人都看到了，會覺得是不錯的技術，但沒有被說得那麼了不起。</p>
+<p>第二個例子是提示工程師。三年前大家以為會出現這種職業，年薪幾十萬美元，他說那是個「愚蠢的想法」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3145s" target="_blank" rel="noopener noreferrer">52:25</a>）；2023 年確實有 Anthropic 的提示工程師職缺開出 175,000 到 335,000 美元的年薪（<a href="https://fortune.com/2023/03/09/new-ai-jobs-chatgpt-like-assistants/" target="_blank" rel="noopener noreferrer">Fortune</a>）。他說提示技巧很快就擴散開來，LLM 也被訓練成不再需要晦澀的咒語。</p>
+<p><strong>他認為更大的落差在實際落地的 know-how</strong>：怎麼用 AI 改善銀行、醫療體系的運作，怎麼走進工廠降低成本、提高可靠度，「那才是我認為需要 10 年的地方」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3204s" target="_blank" rel="noopener noreferrer">53:24</a>）。他親自參與過幫一些團隊重組、變得更 AI 原生，「這真的很難」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3237s" target="_blank" rel="noopener noreferrer">53:57</a>）。</p>
+<aside class="note"><p>重點：Ng 說，一群 AI 原生的個人，不等於一個 AI 原生的團隊，關鍵還在團隊怎麼一起工作（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3256s" target="_blank" rel="noopener noreferrer">54:16</a>）。</p></aside>
+<p>Yang 則認為，讓員工在工作裡學會用 AI、跟團隊協調，感覺會比大家都去上訓練營更自然（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3373s" target="_blank" rel="noopener noreferrer">56:13</a>）。一位觀眾問，給非 CS 領域的年輕科學家什麼建議，Ng 先說「天啊，我不知道」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3610s" target="_blank" rel="noopener noreferrer">60:10</a>），再說每個學門都有自己用 AI 的最佳做法，值得摸清楚，搭配自己的判斷。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-knowledge-adoption-zh-mobile.svg"><img src="images/fig-knowledge-adoption-zh.svg" alt="示意圖：技術知識的落差很快縮小，實際導入的落差下降慢很多；曲線是示意，不是資料。" width="960" height="540" loading="lazy" style="--ar-d:960/540;--ar-m:540/960" tabindex="0" role="button" aria-label="放大圖片：示意圖：技術知識的落差很快縮小，實際導入的落差下降慢很多；曲線是示意，不是資料。"></picture><figcaption>本文依 Ng 在 50:17–54:24 的說法畫的示意圖，不是影片畫面；曲線形狀不是量測結果，他估計的十年也沒有畫在圖上。</figcaption></figure>
+<h2 id="sec-10">另外兩個提問：學術界的資源、開放權重模型</h2>
+<p>Yang 問到學術界資源不夠的處境。她說有些後果嚴重的風險，要讓一群 agent 長時間一起運作才看得到，OpenAI 與 Hugging Face 之間的事件就是例子（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2652s" target="_blank" rel="noopener noreferrer">44:12</a>；這起事件可參考<a href="https://lushinshang.github.io/OpenAI_HuggingFace_Incident/" target="_blank" rel="noopener noreferrer">本專案的導讀</a>）。</p>
+<p>Ng 說他看過別校教授問博士生能不能自己出錢買 GPU。不過學術界從來沒覺得資源夠過，還是做出很多成果，這是他樂觀的理由。但他說美國和其他許多國家削減研究經費，「看起來相當嚴峻」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2807s" target="_blank" rel="noopener noreferrer">46:47</a>），他擔心學術研究體制傷到難以復原。美國國會研究處算過，總統的 2026 會計年度預算案提列的聯邦研發經費比 2025 會計年度估計數少約 6%（<a href="https://www.everycrsreport.com/files/2026-04-17_R48694_8e605289d9a019ab5ec895a2df98f1b2afd93f1f.html" target="_blank" rel="noopener noreferrer">CRS 報告</a>）；這是整體聯邦研發的預算要求，不是最終撥款，也只涵蓋美國。</p>
+<p>一位觀眾問開源和開放權重模型（公開模型參數，任何人都能下載回去自己跑）撐不撐得下去（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2857s" target="_blank" rel="noopener noreferrer">47:37</a>）。<strong>Ng 說他有信心會活下來，最大的風險是扼殺性的法規被通過</strong>。他認為 AI 安全被拿來當作對付開放權重模型的武器，跟真正的安全沒什麼關係（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2891s" target="_blank" rel="noopener noreferrer">48:11</a>），跟監管俘虜（監管規則被既有的大公司左右，拿來擋掉競爭者）比較有關，也呼籲更多人出來對抗。任務有難有易，他認為封閉和開放的模型都有空間。</p>
+<h2 id="sec-11">講者說法與公開紀錄的落差</h2>
+<p>下面五處，Ng 的說法和查得到的公開紀錄有出入，或只講了一半。前兩項和「聊天機器人不利學習」那段有關。</p>
+<ol class="takeaways"><li>Ng 說一項 UPenn 的研究顯示，用聊天機器人的學生期末或閉卷數學成績低 17%（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1417s" target="_blank" rel="noopener noreferrer">23:37</a>）；這篇 2025 年刊在 PNAS 的研究是在土耳其一所高中的數學課做的，低 17% 的是練習時用一般 ChatGPT 介面的那一組，考的是之後不能用 AI 的課堂測驗（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener noreferrer">Bastani 等人，PNAS 2025</a>）。</li><li>同一篇研究還有一組有護欄的家教版 AI，Ng 沒有提到：這組的考試成績和沒用過 AI 的對照組沒有明顯差異，也沒有學得比對照組好（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener noreferrer">同一篇研究</a>）；所以只能說這種設計沒有讓成績變差，不能說它證明有效；「聊天機器人對學習很糟」也要加上照一般方式用的條件。</li><li>Ng 說後來很多人都能用到 Mythos（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3044s" target="_blank" rel="noopener noreferrer">50:44</a>）；Anthropic 官方頁寫，2026-11-09 推出的 Mythos 5.2 只提供給通過審核的組織，公開提供的是 Fable 5.2，兩者是同一個底層模型，Fable 另加了安全防護（<a href="https://www.anthropic.com/claude/mythos" target="_blank" rel="noopener noreferrer">Anthropic Mythos 頁面</a>）。他引的文章比的是較早的 Mythos Preview，本文沒有核實 Preview 後來開放到什麼程度。</li><li>Ng 說「我想是 Satya 說過」，要用和模型供應商不同的 harness（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2592s" target="_blank" rel="noopener noreferrer">43:12</a>）；Nadella 在 Microsoft 2026 會計年度第四季財報會議的原話是 harness 要和模型分開、任何模型隨時都可以換，沒有說要用不同供應商的 harness（<a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY26Q4.docx" target="_blank" rel="noopener noreferrer">Microsoft 財報會議逐字稿</a>）。</li><li>Ng 說有些州通過了針對 AI 的暫停令（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4198s" target="_blank" rel="noopener noreferrer">69:58</a>）；本文查到的是紐約市 2026 年 9 月宣布的校園生成式 AI 暫停令，未查到州層級已通過的校園 AI 禁令（<a href="https://www.nyc.gov/mayors-office/news/2026/09/mayor-mamdani-and-chancellor-samuels-put-students-first-with-nat" target="_blank" rel="noopener noreferrer">紐約市政府公告</a>）。</li></ol>
+<h2 id="sec-12">讀這場談話要記得的限制</h2>
+<ul><li>Ng 和他談的事有利害關係。他是 DeepLearning.AI 創辦人、AI Fund 與 AI Aspire 的管理合夥人、LandingAI 執行董事長、Coursera 董事長暨共同創辦人（<a href="https://www.andrewng.org/about" target="_blank" rel="noopener noreferrer">本人網站</a>），也是 LearnVector 的創辦人。<strong>他批評聊天機器人不利學習，同時正在做為學習設計的替代產品</strong>；Typimals 網站沒有署名，和他的關係只有他在片中的說法。</li><li>他支持開放權重、反對扼殺性法規，是他先前就公開寫過的立場（<a href="https://www.deeplearning.ai/the-batch/californias-proposed-ai-safety-law-puts-developers-at-risk-california-sb-1047-is-intended-to-make-ai-safer-but-its-unclear-requirements-put-developers-innovation-and-open-source-in-jeop" target="_blank" rel="noopener noreferrer">The Batch，2024</a>）。AI 安全被當武器、監管俘虜這些話，是他的論斷，不是查證過的事實。</li><li>這是課堂上的談話，聽眾是修課的學生，很多說法是經驗和判斷，沒有附研究數據。他引的 17% 那篇研究，作者自己寫明只做了一所學校、一個科目（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener noreferrer">PNAS 2025</a>）。</li><li>只有他自己的說法：他團隊出過的事故（資料被永久刪除、測試用的後門留在正式網站）、不逐行審程式的實際做法、限流的例子、為女兒做打字遊戲的事。</li><li>Yang 提到的例子，例如註冊網站洩漏密碼、高中生的成果，她沒有指名出處，本文無法確認。</li><li>英文是 YouTube 機器字幕，只經一路 AI 聽音校對，沒有第二路複核，也沒有人工逐句校對；說話者是 AI 依文字線索推斷的，提問時段換人的地方可能有誤。資料截至 2026-11-28。</li></ul>
+<h2 id="sec-13">留給讀者想的題目</h2>
+<ul><li>你的團隊說得出 agent 最常錯在哪一類嗎？Ng 說專案到了某個階段之後，這是強弱團隊差最多的地方。</li><li>AI 寫的程式多到看不完時，哪些部分一定要人看，哪些可以交給測試和隔離環境？Yang 在課堂上問的是還該不該審程式、審到什麼時候（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1727s" target="_blank" rel="noopener noreferrer">28:47</a>），她和 Ng 立場不同，你會站在哪裡？</li><li>用 AI 學東西時，怎麼知道自己真的學會了，而不只是看懂了答案？這和 Yang 提的「有生產力的摩擦」（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1338s" target="_blank" rel="noopener noreferrer">22:18</a>）有關。</li><li>有動力的人靠 AI 自學，缺的會是什麼？Ng 在課堂上提過這個疑問，Yang 和他在這點上看法不同（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3459s" target="_blank" rel="noopener noreferrer">57:39</a>）。</li></ul>
+<h2 id="sec-14">可以馬上做的事</h2>
+<p>附時間戳的是 Ng 在片中說的做法；寫明「本文建議」或「本文補一點」的，是本文的延伸。</p>
+<h3>做 agent 的工程師與團隊</h3>
+<ol class="takeaways"><li>新的 agent 先做一個粗糙的版本，給一組簡單的工具和一個 bash shell，放在沙箱裡跑，看它壞在哪，再決定力氣花在哪裡（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=465s" target="_blank" rel="noopener noreferrer">07:45</a>）。</li><li>把 agent 的工具權限限制在一個工作目錄裡，就算它亂來，也碰不到其他檔案（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=1866s" target="_blank" rel="noopener noreferrer">31:06</a>）。</li><li>本文建議：從第一天就把 agent 做錯的例子存起來、分類；專案接近上線時，再整理成一組固定的測試題，每次修改都重跑一遍。</li><li>程式不多、出事影響大的部分，照 Ng 說的找人審（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=2458s" target="_blank" rel="noopener noreferrer">40:58</a>）；本文建議其餘的先寫明靠測試還是靠權限把關。</li></ol>
+<h3>用 AI 學東西或帶學生的人</h3>
+<ol class="takeaways"><li>本文建議：想真正學會一件事時，先自己想、自己做，再拿 AI 對答案或追問，不要一開始就讓它替你做完。</li><li>本文建議：帶學生的人，可以找會引導、不直接給答案的學習工具，並觀察學生在不能用 AI 的時候會不會做。這一條不是 Ng 說的，他自己也在做這類產品。</li><li>認清哪些是 AI 不擅長的判斷型任務，努力把那些學好，這是 Ng 對年輕人的期望（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3600s" target="_blank" rel="noopener noreferrer">60:00</a>）。本文補一點：遇到這類題目，把 AI 的答案當參考，最後的決定自己下。</li></ol>
+<h3>主管與一般工作者</h3>
+<ol class="takeaways"><li>交出 AI 產出的文字之前，別只看自己覺得好不好，先想對細節更敏感的人看了會怎麼想（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4002s" target="_blank" rel="noopener noreferrer">66:42</a>）。本文補一點：讀起來思路不清楚，就自己重寫。</li><li>Ng 說，在自己不熟的領域，AI 的答案聽起來特別好（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=4046s" target="_blank" rel="noopener noreferrer">67:26</a>）。本文補一點：越是這種時候，越要找懂的人確認。</li><li>導入 AI 時，除了送員工去上課，也要讓團隊一起調整工作方式；Ng 說一群 AI 原生的個人，不等於一個 AI 原生的團隊（<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA&amp;t=3256s" target="_blank" rel="noopener noreferrer">54:16</a>）。</li></ol>
+<h2 id="sec-15">製作說明：這篇導讀由 AI 模型完成</h2>
+<p>本導讀的分析與撰稿由 AI 模型完成，不是人類分析，也沒有經過人工逐句校稿。整體流程由負責統籌的模型 Claude Fable 5.2 安排，各步驟的分工如下：</p>
+<ul><li>聽音校對：英文字幕是 YouTube 機器字幕。只有 agy 一路聽音（Gemini 4 Hydrogen 聽完全片），由負責統籌的 Claude Fable 5.2 依上下文與官方拼法逐筆裁決，沒有第二個模型複核。</li><li>翻譯：逐句中文由 agy 的 Gemini 3.8 Flash 翻譯，五位 Claude Sonnet 5.5 逐章修詞，Claude Opus 5.5 讀完全部 698 句統一審查。</li><li>說話者：每句是誰說的，由 Claude Sonnet 5.5 依字幕換人記號、AI 聽音紀錄與上下文標註，沒有直接聽音訊。</li><li>查證：兩位 Claude Sonnet 5.5、agy 的 Gemini 3.8 Flash 與 codex 四路各自獨立查證，再由負責統籌的 Claude Fable 5.2 回到一手來源核對。重要說法須有官方或一手來源；只有單方或只有講者說法的內容降級標示。</li><li>帳本整併：Claude Sonnet 5.5 把四路查證整併成一份證據帳本，並提醒兩處需要修正的裁決，已照改。</li><li>分析角度備忘：Claude Sonnet 5.5 整理分析角度、讀者容易誤解的地方與歸屬陷阱，供撰稿參考（原定由 Opus 級模型做，實際用 Sonnet）。</li><li>撰稿：Claude Opus 5.5。</li><li>初稿由兩位 Claude Sonnet 5.5 分別審事實歸屬與編輯可讀性，Claude Opus 5.5 依審稿意見修稿；之後由一位 Claude Sonnet 5.5 做終審，再由一位 Claude Opus 5.5 依總編輯準則潤稿並標示重點。</li><li>圖片是 Claude Sonnet 5.5 以程式產生的 SVG 示意圖，都是本文對講者說法的整理，不是影片畫面。</li></ul>
+<p>完整中文譯本見<a href="translation-zh.html">全文譯本</a>，中英對照可用<a href="player.html">字幕同步播放器</a>。</p>
+<h2 id="sec-16">來源清單</h2>
+<ul class="sources"><li>Andrew Ng on Building AI Agents | Stanford CS329Z Fireside Chat with Andrew Ng &amp; Diyi Yang，Stanford Online，2026-11-27 上傳（2026-11-09 錄於課堂），第一手：<a href="https://www.youtube.com/watch?v=aDHf1r6ZZRA" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=aDHf1r6ZZRA</a></li><li>CS 329Z: Engineering AI Agents，Stanford，2026 年秋季課程網站（含課表與講者介紹），官方：<a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">https://cs329z.stanford.edu/</a></li><li>Diyi Yang 個人頁，Stanford Profiles，頁面未標日期，官方：<a href="https://profiles.stanford.edu/198729" target="_blank" rel="noopener noreferrer">https://profiles.stanford.edu/198729</a></li><li>About，Andrew Ng 個人網站，頁面未標日期，本人：<a href="https://www.andrewng.org/about" target="_blank" rel="noopener noreferrer">https://www.andrewng.org/about</a></li><li>Humans are Missing from AI Coding Agent Research，arXiv 2608.12355，2026-07-04，預印本：<a href="https://arxiv.org/abs/2608.12355" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2608.12355</a></li><li>Generative AI without guardrails can harm learning: Evidence from high school mathematics，Bastani 等人，PNAS 122 卷 26 期，2025-06-25，DOI 10.1073/pnas.2422633122，期刊論文（PMC 全文頁）：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/</a></li><li>Generative AI Learning Penalty: Evidence from Chinese Secondary Education，Strömberg、Lei、Wu，2026，工作論文（Stanford SCALE 資料庫頁）：<a href="https://scale.stanford.edu/ai/repository/generative-ai-learning-penalty-evidence-chinese-secondary-education" target="_blank" rel="noopener noreferrer">https://scale.stanford.edu/ai/repository/generative-ai-learning-penalty-evidence-chinese-secondary-education</a></li><li>Coursera invests in LearnVector to build the future of AI-native learning，Coursera，2026-07-28，官方：<a href="https://blog.coursera.org/coursera-invests-in-learnvector-to-build-the-future-of-ai-native-learning/" target="_blank" rel="noopener noreferrer">https://blog.coursera.org/coursera-invests-in-learnvector-to-build-the-future-of-ai-native-learning/</a></li><li>Typimals — Typing Adventure，頁面未署名、未標日期：<a href="https://typimals.com/" target="_blank" rel="noopener noreferrer">https://typimals.com/</a></li><li>GLM-5.3 and the spread of advanced cyber capabilities，Anthropic Frontier Red Team，2026-09-29，官方：<a href="https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities</a></li><li>Claude Mythos，Anthropic，2026-11-09 更新，官方：<a href="https://www.anthropic.com/claude/mythos" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/claude/mythos</a></li><li>Microsoft FY26 Q4 Earnings Conference Call Transcript，Microsoft，2026-07-29，官方：<a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY26Q4.docx" target="_blank" rel="noopener noreferrer">https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY26Q4.docx</a></li><li>New AI jobs（Anthropic prompt engineer &amp; librarian 職缺），Fortune，2023-03-09，媒體：<a href="https://fortune.com/2023/03/09/new-ai-jobs-chatgpt-like-assistants/" target="_blank" rel="noopener noreferrer">https://fortune.com/2023/03/09/new-ai-jobs-chatgpt-like-assistants/</a></li><li>Nation&#x27;s Broadest Generative AI Moratorium in Schools，紐約市長辦公室，2026-09-02，官方：<a href="https://www.nyc.gov/mayors-office/news/2026/09/mayor-mamdani-and-chancellor-samuels-put-students-first-with-nat" target="_blank" rel="noopener noreferrer">https://www.nyc.gov/mayors-office/news/2026/09/mayor-mamdani-and-chancellor-samuels-put-students-first-with-nat</a></li><li>Federal Research and Development (R&amp;D) Funding: FY2026（R48694），美國國會研究處，2026-04-17 更新，官方：<a href="https://www.everycrsreport.com/files/2026-04-17_R48694_8e605289d9a019ab5ec895a2df98f1b2afd93f1f.html" target="_blank" rel="noopener noreferrer">https://www.everycrsreport.com/files/2026-04-17_R48694_8e605289d9a019ab5ec895a2df98f1b2afd93f1f.html</a></li><li>California&#x27;s Proposed AI Safety Law Puts Developers at Risk，The Batch（DeepLearning.AI），2024-07-10，本人刊物：<a href="https://www.deeplearning.ai/the-batch/californias-proposed-ai-safety-law-puts-developers-at-risk-california-sb-1047-is-intended-to-make-ai-safer-but-its-unclear-requirements-put-developers-innovation-and-open-source-in-jeop" target="_blank" rel="noopener noreferrer">https://www.deeplearning.ai/the-batch/californias-proposed-ai-safety-law-puts-developers-at-risk-california-sb-1047-is-intended-to-make-ai-safer-but-its-unclear-requirements-put-developers-innovation-and-open-source-in-jeop</a></li><li>延伸閱讀：OpenAI × Hugging Face 事件深度導讀，本專案：<a href="https://lushinshang.github.io/OpenAI_HuggingFace_Incident/" target="_blank" rel="noopener noreferrer">https://lushinshang.github.io/OpenAI_HuggingFace_Incident/</a></li><li>延伸閱讀：Andrew Ng 談 AI 與工作、學習（NDTV 訪談）導讀，本專案：<a href="https://lushinshang.github.io/andrew-ng-ndtv-ai-jobs-learning/" target="_blank" rel="noopener noreferrer">https://lushinshang.github.io/andrew-ng-ndtv-ai-jobs-learning/</a></li><li>延伸閱讀：CS146S 常駐 agent 講座導讀，本專案：<a href="https://lushinshang.github.io/cs146s-always-on-agents/" target="_blank" rel="noopener noreferrer">https://lushinshang.github.io/cs146s-always-on-agents/</a></li></ul>
+</article></main>
+<footer>
+<p>本頁為對 Stanford Online 影片〈Andrew Ng on Building AI Agents | Stanford CS329Z Fireside Chat with Andrew Ng &amp; Diyi Yang〉的非官方導讀，影片版權屬原權利人。本導讀的分析與撰稿由 AI 模型完成，不是人類分析，也沒有經過人工逐句校稿；英文字幕是 YouTube 機器字幕，經 AI 依音訊校對，未經人工逐句校對。聽音校對、翻譯、查證、審稿、潤稿與製圖的模型分工見文末〈製作說明〉。內容資料截至 2026-11-28。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button><img src="" alt=""></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img'), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+<script data-polish>
+/* 沿用前一篇導讀的互動腳本，依本篇調整：只加互動，不改文章內容。不載入任何外部資源。 */
+(function(){
+  var doc = document.documentElement;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. 導覽：閱讀進度與目前章節 */
+  var nav = document.querySelector('nav.toc');
+  var navList = nav && nav.querySelector('ul');
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var heads = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var activeIdx = -1, lastY = window.scrollY, ticking = false, dock = null, dockTimer = 0;
+
+  function setActive(i){
+    if(i === activeIdx) return;
+    activeIdx = i;
+    links.forEach(function(a, k){
+      if(k === i){
+        a.setAttribute('aria-current', 'location');
+        if(navList && navList.scrollWidth > navList.clientWidth + 2){
+          navList.scrollTo({ left: a.offsetLeft - (navList.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+        } else if(navList && navList.scrollHeight > navList.clientHeight + 2){
+          var ar = a.getBoundingClientRect(), lr = navList.getBoundingClientRect();
+          navList.scrollTo({ top: navList.scrollTop + (ar.top - lr.top) - (navList.clientHeight - ar.height) / 2, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      } else {
+        a.removeAttribute('aria-current');
+      }
+    });
+  }
+  function onScroll(){
+    ticking = false;
+    var y = window.scrollY;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    if(nav) nav.style.setProperty('--read-progress', Math.min(100, Math.max(0, y / max * 100)).toFixed(2) + '%');
+    var cur = -1;
+    for(var i = 0; i < heads.length; i++){
+      if(heads[i] && heads[i].getBoundingClientRect().top <= 140) cur = i;
+    }
+    setActive(cur);
+    if(dock){
+      var up = y < lastY - 4, down = y > lastY + 4;
+      if(y < 700 || down) dock.classList.remove('is-shown');
+      else if(up){
+        dock.classList.add('is-shown');
+        window.clearTimeout(dockTimer);
+        dockTimer = window.setTimeout(function(){
+          if(!dock.matches(':hover') && !dock.contains(document.activeElement)) dock.classList.remove('is-shown');
+        }, 3200);
+      }
+    }
+    lastY = y;
+  }
+  function requestTick(){ if(!ticking){ ticking = true; window.requestAnimationFrame(onScroll); } }
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
+
+  /* 2. 時間戳做成小膠囊；日期不折行 */
+  Array.prototype.forEach.call(document.querySelectorAll('article a[href*="youtube.com/watch"]'), function(a){
+    if(/^\d{1,2}:\d{2}(?::\d{2})?$/.test(a.textContent.trim())) a.classList.add('ts-pill');
+  });
+  (function(){
+    var scope = document.querySelector('.page');
+    if(!scope || !document.createTreeWalker) return;
+    var re = /(\d{4}-\d{2}(?:-\d{2})?)/;
+    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while((n = walker.nextNode())){
+      var par = n.parentElement;
+      if(par && !par.closest('script,style,code,svg,.nowrap-date') && re.test(n.nodeValue)) nodes.push(n);
+    }
+    nodes.forEach(function(node){
+      var frag = document.createDocumentFragment();
+      node.nodeValue.split(re).forEach(function(part){
+        if(/^\d{4}-\d{2}(?:-\d{2})?$/.test(part)){
+          var s = document.createElement('span');
+          s.className = 'nowrap-date';
+          s.textContent = part;
+          frag.appendChild(s);
+        } else if(part){
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  })();
+
+  /* 3. 放大檢視：圖說、前後張、鎖住背景捲動 */
+  (function(){
+    var box = document.getElementById('lightbox');
+    if(!box) return;
+    var big = box.querySelector('img');
+    var closeBtn = box.querySelector('button');
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('figure img'));
+    var page = document.querySelector('.page');
+    var idx = -1;
+    if(closeBtn && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) closeBtn.textContent = '關閉';
+    var cap = document.createElement('p');
+    cap.className = 'lightbox-cap';
+    var bar = document.createElement('div');
+    bar.className = 'lightbox-nav';
+    function mk(dir, label, text){
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('data-dir', dir); b.setAttribute('aria-label', label); b.textContent = text;
+      return b;
+    }
+    var count = document.createElement('span');
+    bar.appendChild(mk('-1', '上一張圖', '←'));
+    bar.appendChild(count);
+    bar.appendChild(mk('1', '下一張圖', '→'));
+    box.appendChild(cap);
+    box.appendChild(bar);
+
+    function show(i){
+      if(!imgs.length) return;
+      idx = (i + imgs.length) % imgs.length;
+      var el = imgs[idx];
+      big.src = el.currentSrc || el.src;
+      big.alt = el.alt;
+      var fig = el.closest('figure');
+      var fc = fig && fig.querySelector('figcaption');
+      cap.textContent = fc ? fc.textContent : '';
+      count.textContent = (idx + 1) + ' / ' + imgs.length;
+    }
+    function remember(e){
+      var i = imgs.indexOf(e.target);
+      if(i === -1) return;
+      if(e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      window.setTimeout(function(){ if(box.classList.contains('is-open')) show(i); }, 0);
+    }
+    document.addEventListener('click', remember, true);
+    document.addEventListener('keydown', remember, true);
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-dir]') : null;
+      if(b){ e.stopPropagation(); show(idx + Number(b.getAttribute('data-dir'))); }
+    });
+    document.addEventListener('keydown', function(e){
+      if(!box.classList.contains('is-open')) return;
+      if(e.key === 'ArrowRight') show(idx + 1);
+      if(e.key === 'ArrowLeft') show(idx - 1);
+    });
+    /* Tab 在關閉、上一張、下一張三個按鈕之間循環（原本的處理只會回到關閉鈕） */
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Tab' || !box.classList.contains('is-open')) return;
+      var f = Array.prototype.slice.call(box.querySelectorAll('button'));
+      if(!f.length) return;
+      var k = f.indexOf(document.activeElement);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }, true);
+    if(window.MutationObserver){
+      var wasOpen = false;
+      new MutationObserver(function(){
+        var open = box.classList.contains('is-open');
+        if(open === wasOpen) return;
+        wasOpen = open;
+        doc.style.overflow = open ? 'hidden' : '';
+        if(page) page.inert = open;
+        if(nav) nav.inert = open;
+        if(open){
+          window.requestAnimationFrame(function(){ if(box.classList.contains('is-open') && closeBtn) closeBtn.focus(); });
+        } else if(idx > -1 && imgs[idx]){
+          var ae = document.activeElement;
+          if(!ae || ae === document.body || box.contains(ae)){
+            try { imgs[idx].focus({ preventScroll: true }); } catch(e){}
+          }
+        }
+      }).observe(box, { attributes: true, attributeFilter: ['class'] });
+    }
+  })();
+
+  /* 4. 「可以馬上做的事」做成可勾選清單（記錄只存在這個瀏覽器）；這一節有三組清單 */
+  (function(){
+    var h = Array.prototype.filter.call(document.querySelectorAll('article h2'), function(x){ return x.textContent.indexOf('可以馬上做') !== -1; })[0];
+    if(!h) return;
+    var lists = [], el = h.nextElementSibling;
+    while(el && el.tagName !== 'H2'){
+      if(el.matches && el.matches('ol.takeaways')) lists.push(el);
+      el = el.nextElementSibling;
+    }
+    if(!lists.length) return;
+    var key = 'ng-cs329z-actions-v1', saved = {};
+    try { saved = JSON.parse(window.localStorage.getItem(key) || '{}') || {}; } catch(e){ saved = {}; }
+    var items = [];
+    lists.forEach(function(list){
+      list.classList.add('action-list');
+      Array.prototype.forEach.call(list.children, function(li){ items.push(li); });
+    });
+    var status = document.createElement('p');
+    status.className = 'action-status';
+    status.setAttribute('aria-live', 'polite');
+    function refresh(){
+      var done = items.filter(function(li){ return li.classList.contains('is-done'); }).length;
+      status.textContent = '已勾 ' + done + ' / ' + items.length + '。勾選記錄只存在這台裝置的瀏覽器，不會上傳。';
+    }
+    items.forEach(function(li, i){
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'act-' + i;
+      cb.checked = !!saved[i];
+      var label = document.createElement('label');
+      label.htmlFor = cb.id;
+      while(li.firstChild) label.appendChild(li.firstChild);
+      li.appendChild(cb);
+      li.appendChild(label);
+      if(cb.checked) li.classList.add('is-done');
+      cb.addEventListener('change', function(){
+        saved[i] = cb.checked;
+        li.classList.toggle('is-done', cb.checked);
+        try { window.localStorage.setItem(key, JSON.stringify(saved)); } catch(e){}
+        refresh();
+      });
+    });
+    var last = lists[lists.length - 1];
+    last.parentNode.insertBefore(status, last.nextSibling);
+    refresh();
+  })();
+
+  /* 5. 浮動工具列：播放器、譯本、回到頂部 */
+  (function(){
+    dock = document.createElement('div');
+    dock.className = 'float-dock';
+    dock.setAttribute('role', 'group');
+    dock.setAttribute('aria-label', '閱讀工具');
+    function link(href, text, title){
+      var a = document.createElement('a');
+      a.href = href; a.textContent = text; a.title = title;
+      return a;
+    }
+    dock.appendChild(link('player.html', '播放器', '中英雙語字幕同步播放器'));
+    dock.appendChild(link('translation-zh.html', '譯本', '全文繁中譯本'));
+    var top = document.createElement('button');
+    top.type = 'button';
+    top.setAttribute('aria-label', '回到頂部');
+    top.textContent = '↑';
+    top.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+    dock.appendChild(top);
+    document.body.appendChild(dock);
+    dock.addEventListener('focusin', function(){ dock.classList.add('is-shown'); });
+  })();
+
+  /* 6. 表格只在真的會左右捲動時才標示可捲動 */
+  function syncTables(){
+    Array.prototype.forEach.call(document.querySelectorAll('.table-scroll'), function(t){
+      if(t.scrollWidth > t.clientWidth + 2){
+        t.setAttribute('tabindex', '0');
+        t.setAttribute('aria-label', '表格（可左右捲動）');
+      } else {
+        t.removeAttribute('tabindex');
+        t.setAttribute('aria-label', '表格');
+      }
+    });
+  }
+  syncTables();
+  window.addEventListener('resize', syncTables, { passive: true });
+
+  /* 7. 內文圖進場（沒有 IntersectionObserver 或偏好減少動態時不啟用） */
+  if(!reduce && 'IntersectionObserver' in window){
+    var figs = Array.prototype.slice.call(document.querySelectorAll('figure.section-figure'));
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    doc.classList.add('js-reveal');
+    figs.forEach(function(f){
+      if(f.getBoundingClientRect().top < window.innerHeight) f.classList.add('is-in');
+      else io.observe(f);
+    });
+    window.addEventListener('beforeprint', function(){ figs.forEach(function(f){ f.classList.add('is-in'); }); });
+  }
+
+  onScroll();
+})();
+
+</script>
+</body>
+</html>

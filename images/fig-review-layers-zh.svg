@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+<title>不逐行審程式時靠的幾層防護（示意）</title>
+<desc>依 Ng 的做法整理的分層圖，分層的畫法與由內到外的順序是本文的。最內層是沙箱與工具權限，例如只能存取一個工作目錄；中間一層是測試、統計保證、CI/CD 與修復機制；最外層是經驗累積的手感。另有一個例外框：程式少、風險高，找人審。</desc>
+<rect width="960" height="540" fill="#f9f7f4" data-ignore="1"/>
+<rect x="40" y="20" width="290" height="36" rx="18.0" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2"/>
+<text x="185.0" y="44.6" font-size="19" fill="#1f2430" text-anchor="middle">Ng 的做法，分層是本文整理</text>
+<rect x="40" y="74" width="880" height="332" rx="22" fill="#edf0f4" stroke="#2f5d8a" stroke-width="2.5"/>
+<text x="70" y="116" font-size="24" fill="#1f2430" font-weight="700">經驗累積的手感</text>
+<rect x="84" y="136" width="792" height="252" rx="18" fill="#e1eaf3" stroke="#2f5d8a" stroke-width="2.5"/>
+<text x="112" y="176" font-size="24" fill="#1f2430" font-weight="700">測試、統計保證、CI/CD 與修復機制</text>
+<rect x="128" y="200" width="704" height="166" rx="14" fill="#2f5d8a" stroke="#1d3b5c" stroke-width="2.5"/>
+<text x="480" y="264" font-size="32" fill="#ffffff" font-weight="700" text-anchor="middle">沙箱與工具權限</text>
+<text x="480" y="314" font-size="22" fill="#ffffff" text-anchor="middle">只能存取一個工作目錄</text>
+<rect x="40" y="426" width="880" height="76" rx="14" fill="#f3e8d0" stroke="#b07a1e" stroke-width="2.5" stroke-dasharray="10 7"/>
+<text x="480" y="474" font-size="26" fill="#1f2430" font-weight="700" text-anchor="middle">例外：程式少、風險高，找人審</text>
+</svg>
