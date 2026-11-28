@@ -137,7 +137,7 @@ Ng 沒有給對應的數字。他先認了：coding agent 在他的正式專案�
 
 ### 程式寫短一點，token 用少一點
 
-Yang 從研究角度補充：人類專家為某類問題寫的修補程式（patch）很短，coding agent 做同樣的事，程式碼會長上好多倍（[41:37](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2497s)）。她是論文〈Humans are Missing from AI Coding Agent Research〉的共同作者之一（[arXiv 2608.12355](https://arxiv.org/abs/2608.12355)）；「好多倍」是她在課堂上的說法，本文沒有核對倍數。她想問的是，能不能讓 coding agent 用人容易監督、審查的方式寫程式，並把這當成最佳化的目標（[42:20](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2540s)）。
+Yang 從研究角度補充：人類專家為某類問題寫的修補程式（patch）很短，coding agent 做同樣的事，程式碼會長上好多倍（[41:37](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2497s)）。她是論文〈Humans are Missing from AI Coding Agent Research〉的共同作者之一（[arXiv 2608.12355](https://arxiv.org/abs/2608.12355)）；「好多倍」是她在課堂上的說法，不是這篇論文的數字。她想問的是，能不能讓 coding agent 用人容易監督、審查的方式寫程式，並把這當成最佳化的目標（[42:20](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2540s)）。
 
 Ng 說他「同意你三分之二」（[42:27](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2547s)）。**他也覺得 coding agent 不知為何就是會寫得很長，短而好解釋的程式不只方便人審，也方便 AI agent 審**。Yang 補一句，也能省很多 token。Ng 接著說了一件他認為「很遺憾的事實」（[43:00](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2580s)）：不少 AI 公司有誘因讓大家用更多 token。他說「我想是 Satya 說過」，要用和模型供應商不同的 harness（[43:12](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2592s)）；有時用某些 coding harness，token 消耗感覺比實際需要的高。
 
@@ -174,13 +174,13 @@ Ng 說他看過別校教授問博士生能不能自己出錢買 GPU。不過學�
 
 ## 講者說法與公開紀錄的落差
 
-下面五處，Ng 的說法和查得到的公開紀錄有出入，或只講了一半。前兩項和「聊天機器人不利學習」那段有關。
+下面五處，Ng 的說法和查得到的公開紀錄有出入，或只講了一半。前兩項和聊天機器人不利學習那段有關。
 
 1. Ng 說一項 UPenn 的研究顯示，用聊天機器人的學生期末或閉卷數學成績低 17%（[23:37](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=1417s)）；這篇 2025 年刊在 PNAS 的研究是在土耳其一所高中的數學課做的，低 17% 的是練習時用一般 ChatGPT 介面的那一組，考的是之後不能用 AI 的課堂測驗（[Bastani 等人，PNAS 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)）。
 2. 同一篇研究還有一組有護欄的家教版 AI，Ng 沒有提到：這組的考試成績和沒用過 AI 的對照組沒有明顯差異，也沒有學得比對照組好（[同一篇研究](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)）；所以只能說這種設計沒有讓成績變差，不能說它證明有效；「聊天機器人對學習很糟」也要加上照一般方式用的條件。
-3. Ng 說後來很多人都能用到 Mythos（[50:44](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=3044s)）；Anthropic 官方頁寫，2026-11-09 推出的 Mythos 5.2 只提供給通過審核的組織，公開提供的是 Fable 5.2，兩者是同一個底層模型，Fable 另加了安全防護（[Anthropic Mythos 頁面](https://www.anthropic.com/claude/mythos)）。他引的文章比的是較早的 Mythos Preview，本文沒有核實 Preview 後來開放到什麼程度。
+3. Ng 說後來很多人都能用到 Mythos（[50:44](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=3044s)）；Anthropic 官方頁寫，2026-11-09 推出的 Mythos 5.2 只提供給通過審核的組織，公開提供的是 Fable 5.2，兩者是同一個底層模型，Fable 另加了安全防護（[Anthropic Mythos 頁面](https://www.anthropic.com/claude/mythos)）。他引的文章比的是較早的 Mythos Preview，和 5.2 不是同一個版本。
 4. Ng 說「我想是 Satya 說過」，要用和模型供應商不同的 harness（[43:12](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=2592s)）；Nadella 在 Microsoft 2026 會計年度第四季財報會議的原話是 harness 要和模型分開、任何模型隨時都可以換，沒有說要用不同供應商的 harness（[Microsoft 財報會議逐字稿](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY26Q4.docx)）。
-5. Ng 說有些州通過了針對 AI 的暫停令（[69:58](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=4198s)）；本文查到的是紐約市 2026 年 9 月宣布的校園生成式 AI 暫停令，未查到州層級已通過的校園 AI 禁令（[紐約市政府公告](https://www.nyc.gov/mayors-office/news/2026/09/mayor-mamdani-and-chancellor-samuels-put-students-first-with-nat)）。
+5. Ng 說有些州通過了針對 AI 的暫停令（[69:58](https://www.youtube.com/watch?v=aDHf1r6ZZRA&t=4198s)）；公開紀錄裡對得上的是紐約市 2026 年 9 月宣布的校園生成式 AI 暫停令，那是市，不是州（[紐約市政府公告](https://www.nyc.gov/mayors-office/news/2026/09/mayor-mamdani-and-chancellor-samuels-put-students-first-with-nat)）。
 
 ## 讀這場談話要記得的限制
 
